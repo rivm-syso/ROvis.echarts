@@ -46,3 +46,14 @@ test_that("ro_e_build_onrender_js can leave legend accessibility out", {
   expect_no_match(js, "ro_e_legend_a11y_js()", fixed = TRUE)
   expect_no_match(js, "__LEGEND_A11Y__", fixed = TRUE)
 })
+
+test_that("ro_e_build_onrender_js right-aligns the value x-axis name to the plot area", {
+  js <- ro_e_build_onrender_js(
+    colors = c("#aa0000", "#0000aa"),
+    series_names = c("Alpha", "Beta"),
+    font_family = "Verdana",
+    name_color = "#154273"
+  )
+  expect_match(js, "right: chart.getWidth() - (rect.x + rect.width)", fixed = TRUE)
+  expect_no_match(js, "left: rect.x + rect.width", fixed = TRUE)
+})

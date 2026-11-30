@@ -236,6 +236,17 @@ ro_e_build_onrender_js <- function(
       // legend container is created (remains null for single-series / no-legend charts).
       var container = null;
 
+      // Value x-axis name, right-aligned to the right edge of the plot area.
+      // Positioned with `right`, because `left` places the left edge of the text
+      // there, so the name would run off the canvas (#70).
+      function xNameGraphic(rect, top) {
+        return { type: 'text',
+          right: chart.getWidth() - (rect.x + rect.width),
+          top: top,
+          style: { text: hBarXName, textAlign: 'right',
+            fill: nameColor, fontSize: 13, fontFamily: fontFamily } };
+      }
+
       // Enforces aspect ratio targets and aligns the legend + hBarXName label.
       //
       // fixedAspect=true layout:
@@ -267,11 +278,7 @@ ro_e_build_onrender_js <- function(
             opts.grid = { bottom: Math.max(chartH - rect.y - targetGridH, naturalAxisAreaH + 3) };
             if (container) container.style.left = rect.x + 'px';
             if (hBarXName) {
-              opts.graphic = [{ type: 'text',
-                left: rect.x + rect.width,
-                top: rect.y + targetGridH + 25,
-                style: { text: hBarXName, textAlign: 'right',
-                  fill: nameColor, fontSize: 13, fontFamily: fontFamily } }];
+              opts.graphic = [xNameGraphic(rect, rect.y + targetGridH + 25)];
             }
           } catch(e) { console.warn('ROvis: could not read grid rect in fixed-aspect layout.', e); }
         } else {
@@ -281,11 +288,7 @@ ro_e_build_onrender_js <- function(
             if (container) container.style.left = rect.x + 'px';
             if (legendH > 0) opts.grid = { bottom: naturalAxisAreaH + legendH + 3 };
             if (hBarXName) {
-              opts.graphic = [{ type: 'text',
-                left: rect.x + rect.width,
-                top: rect.y + rect.height + 25,
-                style: { text: hBarXName, textAlign: 'right',
-                  fill: nameColor, fontSize: 13, fontFamily: fontFamily } }];
+              opts.graphic = [xNameGraphic(rect, rect.y + rect.height + 25)];
             }
           } catch(e) { console.warn('ROvis: could not read grid rect in free-height layout.', e); }
         }

@@ -1,5 +1,10 @@
 # ROvis.echarts (development version)
 
+### :bug: Fixed
+
+- `ro_e_theme()` no longer cuts off the x-axis name on a value x-axis, such as a scatter
+  or horizontal bar chart (#70).
+
 # ROvis.echarts 0.1.0
 
 First release since `ROvis.echarts` was split out of the `ROvis` monolith into its own
