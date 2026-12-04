@@ -67,3 +67,45 @@ test_that("ro_e_theme respects e_legend(show = FALSE)", {
     fixed = TRUE
   )
 })
+
+test_that("ro_e_build_onrender_js keeps a user's axis label formatter (#46)", {
+  js <- ro_e_build_onrender_js("#aa0000", "Alpha", "Verdana", "#154273")
+  expect_match(
+    js,
+    "var userFmt = a.axisLabel && a.axisLabel.formatter;",
+    fixed = TRUE
+  )
+})
+
+test_that("ro_e_build_onrender_js keeps a user's tooltip formatter (#45)", {
+  js <- ro_e_build_onrender_js("#aa0000", "Alpha", "Verdana", "#154273")
+  expect_match(
+    js,
+    "tooltip: userTooltipFmt ? {} : { formatter: tooltipFormatter }",
+    fixed = TRUE
+  )
+})
+
+test_that("ro_e_build_onrender_js formats the tooltip header by axis type (#23)", {
+  js <- ro_e_build_onrender_js("#aa0000", "Alpha", "Verdana", "#154273")
+  expect_match(js, "toLocaleDateString('nl-NL'", fixed = TRUE)
+  expect_match(js, "var catIsY", fixed = TRUE)
+  expect_null(
+    ro_e_theme_list("categorical", "Verdana")$tooltip$axisPointer$axis
+  )
+})
+
+test_that("ro_e_build_onrender_js right-aligns the value x-axis name to the plot area", {
+  js <- ro_e_build_onrender_js(
+    colors = c("#aa0000", "#0000aa"),
+    series_names = c("Alpha", "Beta"),
+    font_family = "Verdana",
+    name_color = "#154273"
+  )
+  expect_match(
+    js,
+    "right: chart.getWidth() - (rect.x + rect.width)",
+    fixed = TRUE
+  )
+  expect_no_match(js, "left: rect.x + rect.width", fixed = TRUE)
+})
