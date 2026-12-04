@@ -227,6 +227,46 @@ dat_dates |>
   ro_e_standard()
 ```
 
+### Your own axis labels
+
+`ro_e_standard()` shows the numbers on a value axis in Dutch format (`1.000`). If you give an axis your own `formatter`, on the x- or y-axis, `ro_e_standard()` keeps it. For example, a percentage axis.
+
+The axis formatter only changes the axis labels, not the tooltip. Without a tooltip formatter of your own, the tooltip would show the raw share (`Women: 0,446`). So give the tooltip a `formatter` too. `ro_e_standard()` keeps that one as well:
+
+```{r percentage-axis}
+dat_cases |>
+  filter(sex != "Total") |>
+  group_by(agegroup) |>
+  mutate(share = n / sum(n)) |>
+  group_by(sex) |>
+  e_charts(agegroup) |>
+  e_bar(share, stack = "total") |>
+  e_title("Share of cases by sex", "Per age group") |>
+  e_x_axis(name = "Age class") |>
+  e_y_axis(
+    name = "Share",
+    min = 0,
+    max = 1,
+    formatter = htmlwidgets::JS(
+      "function (value) { return (value * 100).toFixed(0) + '%'; }"
+    )
+  ) |>
+  e_tooltip(
+    trigger = "axis",
+    formatter = htmlwidgets::JS(
+      "function (params) {
+    var out = params[0].name;
+    params.forEach(function (p) {
+      var pct = (p.value[1] * 100).toFixed(1).replace('.', ',') + '%';
+      out += '<br>' + p.marker + p.seriesName + ': <b>' + pct + '</b>';
+    });
+    return out;
+  }"
+    )
+  ) |>
+  ro_e_standard(palette = "gender_con")
+```
+
 ### Grouped trendline
 
 ```{r grouped-trendline}

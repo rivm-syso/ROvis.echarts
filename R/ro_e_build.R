@@ -163,8 +163,7 @@ ro_e_build_onrender_js <- function(
             var val = nlFmt(pointValue(p));
             out += '<div style=\"display:flex;align-items:center;margin:2px 0;\">' +
               marker(p.color) +
-              '<span>' + p.seriesName + ': <b>' + val + '</b>' +
-              (valTitle ? ' ' + valTitle.toLowerCase() : '') + '</span></div>';
+              '<span>' + p.seriesName + ': <b>' + val + '</b></span></div>';
           });
         } else {
           var col = params.color || palette[params.seriesIndex % palette.length];

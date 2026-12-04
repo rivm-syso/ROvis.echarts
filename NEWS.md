@@ -6,6 +6,8 @@
 - `ro_e_theme()` keeps a tooltip formatter set with `e_tooltip(formatter = ...)` (#45).
 - The default tooltip header shows dates on a time axis and years as `2016` (not `2.016`), and
   no longer swaps header and value on horizontal bar charts (#23).
+- The default axis tooltip no longer adds the axis name after each value (`Cases: 400`, not
+  `Cases: 400 value`).
 
 # ROvis.echarts 0.1.0
 
