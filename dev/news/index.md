@@ -20,6 +20,10 @@
   no longer cuts off the x-axis name on a value x-axis, such as a
   scatter or horizontal bar chart
   ([\#70](https://github.com/rivm-syso/ROvis.echarts/issues/70)).
+- [`ro_e_theme()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_theme.md)
+  no longer draws its HTML legend when the legend is turned off with
+  `e_legend(show = FALSE)`
+  ([\#60](https://github.com/rivm-syso/ROvis.echarts/issues/60)).
 
 ## ROvis.echarts 0.1.0
 

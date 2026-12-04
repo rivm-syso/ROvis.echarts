@@ -57,6 +57,7 @@ native legend), because ECharts merges each call against the registered theme.</
 <span>  <span class="va">font_family</span>,</span>
 <span>  <span class="va">name_color</span>,</span>
 <span>  fixed_aspect <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  show_legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  legend_a11y <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -80,6 +81,12 @@ native legend), because ECharts merges each call against the registered theme.</
 <dt id="arg-fixed-aspect">fixed_aspect<a class="anchor" aria-label="anchor" href="#arg-fixed-aspect"></a></dt>
 <dd><p>Logical. When TRUE the chart enforces a 2:1 width:height
 aspect ratio and stays responsive on resize.</p></dd>
+
+
+<dt id="arg-show-legend">show_legend<a class="anchor" aria-label="anchor" href="#arg-show-legend"></a></dt>
+<dd><p>Logical. When TRUE (default) the HTML legend is drawn for
+charts with more than one series. FALSE when the user turned the legend off
+with <code>e_legend(show = FALSE)</code>.</p></dd>
 
 
 <dt id="arg-legend-a-y">legend_a11y<a class="anchor" aria-label="anchor" href="#arg-legend-a-y"></a></dt>

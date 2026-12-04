@@ -4,9 +4,10 @@ an echarts4r chart. It is the echarts
 equivalent of ROvis.ggplot2::ro_gg_theme() and is designed to slot into any echarts4r
 pipeline.
 The theme is generated at call time from ROvis.utils::ro_color() and ROvis.utils::ro_color_palette().
-A custom accessible HTML legend is always included. The native ECharts
-legend is replaced automatically to meet the RO accessibility spec: legend
-items can be reached with Tab and toggled with Enter or Space.
+A custom accessible HTML legend is included for charts with more than one
+series. The native ECharts legend is replaced automatically to meet the RO
+accessibility spec: legend items can be reached with Tab and toggled with
+Enter or Space. Turn the legend off with e_legend(show = FALSE).
 ro_e_theme() is styling only. It does not add the other accessibility
 features, such as arrow-key navigation of data points. Use ro_e_standard()
 for that (recommended)."><meta property="og:description" content="ro_e_theme() applies the Rijksoverheid (RO) visual style to
@@ -14,9 +15,10 @@ an echarts4r chart. It is the echarts
 equivalent of ROvis.ggplot2::ro_gg_theme() and is designed to slot into any echarts4r
 pipeline.
 The theme is generated at call time from ROvis.utils::ro_color() and ROvis.utils::ro_color_palette().
-A custom accessible HTML legend is always included. The native ECharts
-legend is replaced automatically to meet the RO accessibility spec: legend
-items can be reached with Tab and toggled with Enter or Space.
+A custom accessible HTML legend is included for charts with more than one
+series. The native ECharts legend is replaced automatically to meet the RO
+accessibility spec: legend items can be reached with Tab and toggled with
+Enter or Space. Turn the legend off with e_legend(show = FALSE).
 ro_e_theme() is styling only. It does not add the other accessibility
 features, such as arrow-key navigation of data points. Use ro_e_standard()
 for that (recommended)."><meta property="og:image" content="https://rivm-syso.github.io/ROvis.echarts/logo.png"><meta name="robots" content="noindex"></head><body>
@@ -62,9 +64,10 @@ an <a href="https://echarts4r.john-coene.com/" class="external-link">echarts4r</
 equivalent of <code>ROvis.ggplot2::ro_gg_theme()</code> and is designed to slot into any echarts4r
 pipeline.</p>
 <p>The theme is generated at call time from <code><a href="https://rivm-syso.github.io/ROvis.utils/reference/ro_color.html" class="external-link">ROvis.utils::ro_color()</a></code> and <code><a href="https://rivm-syso.github.io/ROvis.utils/reference/ro_color_palette.html" class="external-link">ROvis.utils::ro_color_palette()</a></code>.
-A custom accessible HTML legend is always included. The native ECharts
-legend is replaced automatically to meet the RO accessibility spec: legend
-items can be reached with Tab and toggled with Enter or Space.</p>
+A custom accessible HTML legend is included for charts with more than one
+series. The native ECharts legend is replaced automatically to meet the RO
+accessibility spec: legend items can be reached with Tab and toggled with
+Enter or Space. Turn the legend off with <code>e_legend(show = FALSE)</code>.</p>
 <p><code>ro_e_theme()</code> is styling only. It does not add the other accessibility
 features, such as arrow-key navigation of data points. Use <code><a href="ro_e_standard.html">ro_e_standard()</a></code>
 for that (recommended).</p>

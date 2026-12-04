@@ -15,6 +15,7 @@ ro_e_build_onrender_js(
   font_family,
   name_color,
   fixed_aspect = TRUE,
+  show_legend = TRUE,
   legend_a11y = TRUE
 )
 ```
@@ -37,6 +38,12 @@ ro_e_build_onrender_js(
 
   Logical. When TRUE the chart enforces a 2:1 width:height aspect ratio
   and stays responsive on resize.
+
+- show_legend:
+
+  Logical. When TRUE (default) the HTML legend is drawn for charts with
+  more than one series. FALSE when the user turned the legend off with
+  `e_legend(show = FALSE)`.
 
 - legend_a11y:
 

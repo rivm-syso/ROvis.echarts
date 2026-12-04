@@ -456,7 +456,9 @@ and adds keyboard and screen reader support on top:
   Screen readers announce each legend item as a button with its on/off
   state. The legend is part of
   [`ro_e_theme()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_theme.md),
-  so this also works with the theme alone.
+  so this also works with the theme alone. A chart with one series has
+  no legend. With more series, turn it off with
+  `e_legend(show = FALSE)`.
 - **Screen readers** announce the chart title first, before the axes and
   data, and read the axis labels in axis order (left to right, bottom to
   top). This needs `renderer = "svg"`, the default.

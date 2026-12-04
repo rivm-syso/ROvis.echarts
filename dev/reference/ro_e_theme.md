@@ -9,9 +9,11 @@ The theme is generated at call time from
 [`ROvis.utils::ro_color()`](https://rivm-syso.github.io/ROvis.utils/reference/ro_color.html)
 and
 [`ROvis.utils::ro_color_palette()`](https://rivm-syso.github.io/ROvis.utils/reference/ro_color_palette.html).
-A custom accessible HTML legend is always included. The native ECharts
-legend is replaced automatically to meet the RO accessibility spec:
-legend items can be reached with Tab and toggled with Enter or Space.
+A custom accessible HTML legend is included for charts with more than
+one series. The native ECharts legend is replaced automatically to meet
+the RO accessibility spec: legend items can be reached with Tab and
+toggled with Enter or Space. Turn the legend off with
+`e_legend(show = FALSE)`.
 
 `ro_e_theme()` is styling only. It does not add the other accessibility
 features, such as arrow-key navigation of data points. Use
