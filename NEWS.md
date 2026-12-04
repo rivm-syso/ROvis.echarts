@@ -8,6 +8,8 @@
   no longer swaps header and value on horizontal bar charts (#23).
 - The default axis tooltip no longer adds the axis name after each value (`Cases: 400`, not
   `Cases: 400 value`).
+- `ro_e_theme()` no longer cuts off the x-axis name on a value x-axis, such as a scatter
+  or horizontal bar chart (#70).
 
 # ROvis.echarts 0.1.0
 
