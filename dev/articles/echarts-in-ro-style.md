@@ -223,6 +223,93 @@ data_multi |>
     ℹ If not intended, convert the variable to a factor: `mutate(year =
       factor(year))`
 
+### Line chart over time
+
+When the x-axis variable is a `Date`, `echarts4r` uses a time axis. The
+tooltip then shows the date in Dutch format (`dd-mm-yyyy`).
+
+Give the axis labels your own `formatter` to show month names.
+[`ro_e_standard()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_standard.md)
+keeps a formatter you set yourself. `minInterval` puts one label on each
+month, so no label is repeated:
+
+``` r
+
+dat_dates <- data.frame(
+  date = seq(as.Date("2024-01-01"), by = "week", length.out = 26),
+  n = round(1000 + 600 * sin(seq(0, 2 * pi, length.out = 26)))
+)
+
+dat_dates |>
+  e_charts(date) |>
+  e_line(n, name = "Cases") |>
+  e_title("Weekly cases over time") |>
+  e_x_axis(
+    name = "Date",
+    minInterval = 30 * 24 * 3600 * 1000, # one month in milliseconds
+    formatter = htmlwidgets::JS(
+      'function (value) {
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var d = new Date(value);
+    return months[d.getMonth()] + " " + d.getFullYear();
+  }'
+    )
+  ) |>
+  e_y_axis(name = "Value") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard()
+```
+
+### Your own axis labels
+
+[`ro_e_standard()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_standard.md)
+shows the numbers on a value axis in Dutch format (`1.000`). If you give
+an axis your own `formatter`, on the x- or y-axis,
+[`ro_e_standard()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_standard.md)
+keeps it. For example, a percentage axis.
+
+The axis formatter only changes the axis labels, not the tooltip.
+Without a tooltip formatter of your own, the tooltip would show the raw
+share (`Women: 0,446`). So give the tooltip a `formatter` too.
+[`ro_e_standard()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_standard.md)
+keeps that one as well:
+
+``` r
+
+dat_cases |>
+  filter(sex != "Total") |>
+  group_by(agegroup) |>
+  mutate(share = n / sum(n)) |>
+  group_by(sex) |>
+  e_charts(agegroup) |>
+  e_bar(share, stack = "total") |>
+  e_title("Share of cases by sex", "Per age group") |>
+  e_x_axis(name = "Age class") |>
+  e_y_axis(
+    name = "Share",
+    min = 0,
+    max = 1,
+    formatter = htmlwidgets::JS(
+      "function (value) { return (value * 100).toFixed(0) + '%'; }"
+    )
+  ) |>
+  e_tooltip(
+    trigger = "axis",
+    formatter = htmlwidgets::JS(
+      "function (params) {
+    var out = params[0].name;
+    params.forEach(function (p) {
+      var pct = (p.value[1] * 100).toFixed(1).replace('.', ',') + '%';
+      out += '<br>' + p.marker + p.seriesName + ': <b>' + pct + '</b>';
+    });
+    return out;
+  }"
+    )
+  ) |>
+  ro_e_standard(palette = "gender_con")
+```
+
 ### Grouped trendline
 
 ``` r

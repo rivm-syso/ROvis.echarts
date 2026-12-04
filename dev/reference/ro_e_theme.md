@@ -87,6 +87,11 @@ The modified echarts4r object.
 
 - Custom HTML legend with per-item borders and hover/hidden styles.
 
+- Numbers in tooltips and on value axes in Dutch format (`1.000,5`),
+  dates on a time axis as `dd-mm-yyyy`. A formatter you set yourself,
+  with `e_tooltip(formatter = ...)` or
+  `axisLabel = list(formatter = ...)`, is kept.
+
 ## See also
 
 - `ROvis.ggplot2::ro_gg_theme()` for the ggplot2 equivalent.

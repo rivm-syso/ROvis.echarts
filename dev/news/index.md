@@ -5,6 +5,18 @@
 #### 🐛 Fixed
 
 - [`ro_e_theme()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_theme.md)
+  keeps a value-axis label formatter set by the user, e.g. a percentage
+  axis ([\#46](https://github.com/rivm-syso/ROvis.echarts/issues/46)).
+- [`ro_e_theme()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_theme.md)
+  keeps a tooltip formatter set with `e_tooltip(formatter = ...)`
+  ([\#45](https://github.com/rivm-syso/ROvis.echarts/issues/45)).
+- The default tooltip header shows dates on a time axis and years as
+  `2016` (not `2.016`), and no longer swaps header and value on
+  horizontal bar charts
+  ([\#23](https://github.com/rivm-syso/ROvis.echarts/issues/23)).
+- The default axis tooltip no longer adds the axis name after each value
+  (`Cases: 400`, not `Cases: 400 value`).
+- [`ro_e_theme()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_theme.md)
   no longer cuts off the x-axis name on a value x-axis, such as a
   scatter or horizontal bar chart
   ([\#70](https://github.com/rivm-syso/ROvis.echarts/issues/70)).
