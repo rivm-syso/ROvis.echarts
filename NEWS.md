@@ -2,8 +2,16 @@
 
 ### :bug: Fixed
 
+- `ro_e_theme()` keeps a value-axis label formatter set by the user, e.g. a percentage axis (#46).
+- `ro_e_theme()` keeps a tooltip formatter set with `e_tooltip(formatter = ...)` (#45).
+- The default tooltip header shows dates on a time axis and years as `2016` (not `2.016`), and
+  no longer swaps header and value on horizontal bar charts (#23).
+- The default axis tooltip no longer adds the axis name after each value (`Cases: 400`, not
+  `Cases: 400 value`).
 - `ro_e_theme()` no longer cuts off the x-axis name on a value x-axis, such as a scatter
   or horizontal bar chart (#70).
+- `ro_e_theme()` no longer draws its HTML legend when the legend is turned off with
+  `e_legend(show = FALSE)` (#60).
 
 # ROvis.echarts 0.1.0
 
