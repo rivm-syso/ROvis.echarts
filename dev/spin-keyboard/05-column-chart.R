@@ -1,0 +1,272 @@
+# SPIN keyboard navigation: Column chart
+# SPIN's first onRender block for this chart, copied unchanged. See dev/spin-keyboard.R.
+
+# library(echarts4r)
+# df <- data.frame(x = c("A", "B", "C"), y = c(3, 5, 2))
+# fig <- df |> e_charts(x, renderer = "svg") |> e_bar(y) |> e_tooltip()
+# ro_e_keyboard_nav_colchart(fig)
+ro_e_keyboard_nav_colchart <- function(fig){
+  # Add comprehensive keyboard accessibility for the chart
+  fig2 <- onRender(fig, "
+  function(el) {
+    var myChart = echarts.getInstanceByDom(el);
+
+    // Track keyboard vs mouse mode
+    var keyboardMode = false;
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') keyboardMode = true;
+    }, true);
+    document.addEventListener('mouseup', function(e) { keyboardMode = false; }, true);
+
+    // Create a custom keyboard tooltip if not already present
+    if (!document.getElementById('custom-echarts-tooltip')) {
+      var tooltip = document.createElement('div');
+      tooltip.id = 'custom-echarts-tooltip';
+      tooltip.style.position = 'fixed';
+      tooltip.style.lineHeight = '1.3';
+      tooltip.style.pointerEvents = 'none';
+      tooltip.style.zIndex = 99999;
+      tooltip.style.display = 'none';
+      tooltip.style.padding = '10px';
+      // RIVM huisstijl
+      tooltip.style.background = '#ffffff';
+      tooltip.style.color = '#6d6e73';
+      tooltip.style.borderRadius = '4px';
+      tooltip.style.fontSize = '14px';
+      tooltip.style.fontFamily = 'Microsoft YaHei, Arial, sans-serif';
+      tooltip.style.border = '1px solid #b7b9be';
+      tooltip.style.boxShadow = '1px 2px 10px rgba(0,0,0,0.2)';
+      document.body.appendChild(tooltip);
+    }
+    var tooltip = document.getElementById('custom-echarts-tooltip');
+
+    // Hide keyboard tooltip when mouse is used
+    function hideTooltip() {
+      tooltip.style.display = 'none';
+    }
+
+    // Function to add accessibility to all bars
+    function addBarAccessibility() {
+      // Set tabindex=-1 on chart container, SVG, and parent containers to prevent focus
+      el.setAttribute('tabindex', '-1');
+      var svg = el.querySelector('svg');
+      if (svg) svg.setAttribute('tabindex', '-1');
+
+      // Set tabindex=-1 on inner container divs
+      var innerDivs = el.querySelectorAll('div');
+      innerDivs.forEach(function(div) {
+        div.setAttribute('tabindex', '-1');
+      });
+
+      // Set tabindex=-1 on parent containers (overflow wrapper)
+      if (el.parentElement) el.parentElement.setAttribute('tabindex', '-1');
+      if (el.parentElement && el.parentElement.parentElement) {
+        el.parentElement.parentElement.setAttribute('tabindex', '-1');
+      }
+
+      // Remove tabindex from ALL SVG group elements to prevent them from being focusable
+      var allGroups = el.querySelectorAll('svg g');
+      allGroups.forEach(function(g) {
+        g.setAttribute('tabindex', '-1');
+      });
+
+      // Find all bar paths in the chart
+      var allBars = [];
+      var barPaths = el.querySelectorAll('svg > g > path[d]');
+
+      // Filter to get only the bar rectangles (exclude legend items)
+      barPaths.forEach(function(path) {
+        var d = path.getAttribute('d');
+        var fill = path.getAttribute('fill');
+        var transform = path.getAttribute('transform');
+
+        // Exclude paths with transform attribute (legend items have transforms)
+        // Bars have fill color and specific path patterns, but no transform
+        if (d && fill && fill !== 'none' && fill !== 'rgb(0,0,0)' &&
+            !transform && // Legend items have transform attributes
+            d.match(/^M[0-9. ]+/) && !d.includes('c') && d.split('l').length >= 3) {
+          // Mark as bar element to distinguish from legend
+          path.setAttribute('data-bar-element', 'true');
+          allBars.push(path);
+        }
+      });
+
+      // Get chart option to extract data
+      var option = myChart.getOption();
+      var seriesData = option.series || [];
+      var xAxisData = (option.xAxis && option.xAxis[0] && option.xAxis[0].data) || [];
+      var legendSelected = option.legend && option.legend[0] && option.legend[0].selected;
+
+      // Map bars to their series and data indices
+      var barInfo = [];
+      var barIndex = 0;
+      for (var si = 0; si < seriesData.length; si++) {
+        var series = seriesData[si];
+        var seriesName = series.name || '';
+        var isSeriesVisible = !legendSelected || legendSelected[seriesName] !== false;
+
+        if (series.type === 'bar' && series.data && isSeriesVisible) {
+          for (var di = 0; di < series.data.length; di++) {
+            if (barIndex < allBars.length) {
+              // Extract actual value (handle both simple numbers and objects)
+              var rawValue = series.data[di];
+              var actualValue = typeof rawValue === 'object' && rawValue !== null ? rawValue.value : rawValue;
+              var xLabel = xAxisData[di] || '';
+              if (Array.isArray(actualValue)) {
+                actualValue = actualValue[actualValue.length - 1];
+              }
+              if (typeof actualValue === 'string' && xLabel && actualValue.indexOf(xLabel + ',') === 0) {
+                actualValue = actualValue.slice((xLabel + ',').length).trim();
+              }
+
+              barInfo.push({
+                bar: allBars[barIndex],
+                seriesIndex: si,
+                dataIndex: di,
+                seriesName: seriesName,
+                value: actualValue,
+                xLabel: xLabel
+              });
+            }
+            barIndex++;
+          }
+        } else if (series.type === 'bar' && series.data && !isSeriesVisible) {
+          barIndex += series.data.length;
+        }
+      }
+
+      // Set up keyboard accessibility for each bar
+      barInfo.forEach(function(info, idx) {
+        var bar = info.bar;
+
+        // Tabindex: only first visible bar is tabbable
+        if (idx === 0) {
+          bar.setAttribute('tabindex', '0');
+        } else {
+          bar.setAttribute('tabindex', '-1');
+        }
+
+        // ARIA attributes
+        bar.setAttribute('role', 'img');
+        var ariaLabel = info.seriesName + ': ' + info.value + ', ' + info.xLabel;
+        bar.setAttribute('aria-label', ariaLabel);
+
+        // Focus handler
+        bar.onfocus = function(e) {
+          var rect = bar.getBoundingClientRect();
+
+          // Build tooltip content
+          var tooltipContent = '<div style=\"font-size:14px;color:#6d6e73;' +
+            'font-weight:400;line-height:1;\">' + info.xLabel + '</div>';
+          tooltipContent += '<div style=\"margin-top:10px;line-height:1;\">';
+          tooltipContent += '<span style=\"display:inline-block;' +
+            'margin-right:4px;border-radius:10px;width:10px;height:10px;' +
+            'background-color:' + bar.getAttribute('fill') + ';\"></span>';
+          tooltipContent += '<span style=\"font-size:14px;color:#6d6e73;' +
+            'font-weight:400;margin-left:2px\">' + info.seriesName + '</span>';
+          tooltipContent += '<span style=\"float:right;margin-left:20px;' +
+            'font-size:14px;color:#6d6e73;font-weight:900\">' + info.value + '</span>';
+          tooltipContent += '<div style=\"clear:both\"></div></div>';
+
+          tooltip.innerHTML = tooltipContent;
+          tooltip.style.left = (rect.right + 10) + 'px';
+          tooltip.style.top = (rect.top) + 'px';
+          tooltip.style.display = 'block';
+
+          // Don't show ECharts tooltip - we have our custom one
+          // myChart.dispatchAction({
+          //   type: 'showTip',
+          //   seriesIndex: info.seriesIndex,
+          //   dataIndex: info.dataIndex
+          // });
+        };
+
+        // Keydown handler for navigation and interaction
+        bar.onkeydown = function(e) {
+          // Arrow key navigation ONLY for bars
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            var nextIdx = idx + (e.key === 'ArrowRight' ? 1 : -1);
+            if (nextIdx >= 0 && nextIdx < barInfo.length) {
+              barInfo[nextIdx].bar.focus();
+            }
+            e.preventDefault();
+            e.stopPropagation();
+          }
+
+          // Enter or Space to show tooltip
+          if (e.key === 'Enter' || e.key === ' ') {
+            var rect = bar.getBoundingClientRect();
+            var tooltipContent = '<div style=\"font-size:14px;color:#6d6e73;' +
+              'font-weight:400;line-height:1;\">' + info.xLabel + '</div>';
+            tooltipContent += '<div style=\"margin-top:10px;line-height:1;\">';
+            tooltipContent += '<span style=\"display:inline-block;' +
+              'margin-right:4px;border-radius:10px;width:10px;height:10px;' +
+              'background-color:' + bar.getAttribute('fill') + ';\"></span>';
+            tooltipContent += '<span style=\"font-size:14px;color:#6d6e73;' +
+              'font-weight:400;margin-left:2px\">' + info.seriesName + '</span>';
+            tooltipContent += '<span style=\"float:right;margin-left:20px;' +
+              'font-size:14px;color:#6d6e73;font-weight:900\">' + info.value + '</span>';
+            tooltipContent += '<div style=\"clear:both\"></div></div>';
+
+            tooltip.innerHTML = tooltipContent;
+            tooltip.style.left = (rect.right + 10) + 'px';
+            tooltip.style.top = (rect.top) + 'px';
+            tooltip.style.display = 'block';
+
+            // Don't show ECharts tooltip - we have our custom one
+            // myChart.dispatchAction({
+            //   type: 'showTip',
+            //   seriesIndex: info.seriesIndex,
+            //   dataIndex: info.dataIndex
+            // });
+            e.preventDefault();
+          }
+        };
+
+        // Blur handler
+        bar.onblur = function(e) {
+          hideTooltip();
+          // Don't call hideTip since we're not showing ECharts tooltip
+          // myChart.dispatchAction({ type: 'hideTip' });
+        };
+      });
+    }
+
+    // Initialize bar accessibility
+    addBarAccessibility();
+
+    // ECharts may set tabindex=0 on grid container after initialization
+    // Force cleanup again after a short delay to ensure grid stays non-focusable
+    // BUT preserve bars that should be focusable
+    setTimeout(function() {
+      var allGroups = el.querySelectorAll('svg g');
+      allGroups.forEach(function(g) {
+        // Don't override tabindex on bars
+        var hasBar = g.querySelector('[data-bar-element]');
+
+        // Only remove tabindex if it's not a bar
+        if (!hasBar) {
+          g.setAttribute('tabindex', '-1');
+        }
+      });
+    }, 500);
+
+    // Re-apply bar accessibility when legend is toggled
+    myChart.on('legendselectchanged', function() {
+      setTimeout(function() {
+        addBarAccessibility();
+      }, 100);
+    });
+
+    // Hide keyboard tooltip and blur focused bar when mouse is used
+    document.addEventListener('mouseup', hideTooltip);
+    el.addEventListener('mousemove', function(e) {
+      var focused = el.querySelector('[data-bar-element]:focus');
+      if (focused) {
+        focused.blur();
+      }
+    });
+  }
+  ")
+  return(fig2)
+}
