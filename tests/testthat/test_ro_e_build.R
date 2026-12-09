@@ -109,3 +109,15 @@ test_that("ro_e_build_onrender_js right-aligns the value x-axis name to the plot
   )
   expect_no_match(js, "left: rect.x + rect.width", fixed = TRUE)
 })
+
+test_that("ro_e_build_onrender_js places the value x-axis name below the actual plot area (#64)", {
+  js <- ro_e_build_onrender_js(
+    colors = c("#aa0000", "#0000aa"),
+    series_names = c("Alpha", "Beta"),
+    font_family = "Verdana",
+    name_color = "#154273"
+  )
+  expect_match(js, "xNameGraphic(rect, chartH - gridBottom + 25)", fixed = TRUE)
+  expect_match(js, "xNameGraphic(rect, plotEnd + 25)", fixed = TRUE)
+  expect_no_match(js, "rect.y + targetGridH + 25", fixed = TRUE)
+})
