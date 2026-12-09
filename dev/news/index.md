@@ -2,6 +2,15 @@
 
 ## ROvis.echarts (development version)
 
+#### ✨ Added
+
+- The
+  [`ro_e_theme()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_theme.md)
+  legend is announced as a group named “Legenda” by screen readers. The
+  legend buttons are now labelled with just the series name, without
+  “Legenda:”
+  ([\#61](https://github.com/rivm-syso/ROvis.echarts/issues/61)).
+
 #### 🐛 Fixed
 
 - [`ro_e_theme()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_theme.md)

@@ -60,10 +60,12 @@ be switched off or changed on its own. The snippet runs inside the
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>What it adds to every <code>.ro-legend-item</code>:</p><ul><li><p><code>tabindex="0"</code> and <code>role="button"</code>, so Tab reaches it and it is announced
+    <p>It gives the container <code>role="group"</code> and <code>aria-label="Legenda"</code>, so screen
+readers announce that the user enters the legend.</p>
+<p>What it adds to every <code>.ro-legend-item</code>:</p><ul><li><p><code>tabindex="0"</code> and <code>role="button"</code>, so Tab reaches it and it is announced
 as a button.</p></li>
-<li><p><code>aria-label</code> "Legenda: <series>", as on the SPIN chart approved for
-accessibility.</series></p></li>
+<li><p><code>aria-label</code> with the series name. The word "Legenda" is not repeated
+here, because the group around the buttons already says it (DiTo).</p></li>
 <li><p><code>aria-pressed</code>, kept in sync with the series visibility.</p></li>
 <li><p>Enter / Space toggle the series, same as a mouse click.</p></li>
 <li><p>A focus outline that only shows for keyboard focus (<code>:focus-visible</code>).</p></li>

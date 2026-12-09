@@ -18,13 +18,16 @@ A character string of JavaScript.
 
 ## Details
 
+It gives the container `role="group"` and `aria-label="Legenda"`, so
+screen readers announce that the user enters the legend.
+
 What it adds to every `.ro-legend-item`:
 
 - `tabindex="0"` and `role="button"`, so Tab reaches it and it is
   announced as a button.
 
-- `aria-label` "Legenda: ", as on the SPIN chart approved for
-  accessibility.
+- `aria-label` with the series name. The word "Legenda" is not repeated
+  here, because the group around the buttons already says it (DiTo).
 
 - `aria-pressed`, kept in sync with the series visibility.
 
