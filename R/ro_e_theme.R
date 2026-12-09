@@ -10,9 +10,10 @@
 #' pipeline.
 #'
 #' The theme is generated at call time from [ROvis.utils::ro_color()] and [ROvis.utils::ro_color_palette()].
-#' A custom accessible HTML legend is always included. The native ECharts
-#' legend is replaced automatically to meet the RO accessibility spec: legend
-#' items can be reached with Tab and toggled with Enter or Space.
+#' A custom accessible HTML legend is included for charts with more than one
+#' series. The native ECharts legend is replaced automatically to meet the RO
+#' accessibility spec: legend items can be reached with Tab and toggled with
+#' Enter or Space. Turn the legend off with `e_legend(show = FALSE)`.
 #'
 #' `ro_e_theme()` is styling only. It does not add the other accessibility
 #' features, such as arrow-key navigation of data points. Use [ro_e_standard()]
@@ -25,6 +26,10 @@
 #' * Horizontal grid lines (value axis); no vertical grid lines.
 #' * No axis line or ticks on the value axis.
 #' * Custom HTML legend with per-item borders and hover/hidden styles.
+#' * Numbers in tooltips and on value axes in Dutch format (`1.000,5`), dates
+#'   on a time axis as `dd-mm-yyyy`. A formatter you set yourself, with
+#'   `e_tooltip(formatter = ...)` or `axisLabel = list(formatter = ...)`, is
+#'   kept.
 #'
 #' @param e An echarts4r object (created with [echarts4r::e_charts()]).
 #' @param palette Character. Palette to use for series colors. One of
@@ -125,7 +130,8 @@ ro_e_theme <- function(
       series_names,
       font_family,
       ro_color("lintblauw"),
-      fixed_aspect
+      fixed_aspect,
+      show_legend = !isFALSE(e$x$opts$legend$show)
     )
   )
 }
@@ -345,7 +351,6 @@ ro_e_theme_list <- function(palette, font_family) {
       ),
       axisPointer = list(
         type = "line",
-        axis = "x",
         lineStyle = list(
           color = ro_color("grijs_7"),
           type = "dashed",
