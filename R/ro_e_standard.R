@@ -26,6 +26,9 @@
 #' * **Axis label order**: screen readers announce axis labels in axis order
 #'   (left to right on the x-axis, bottom to top on the y-axis), also on time
 #'   axes where ECharts draws the year label last. Needs `renderer = "svg"`.
+#' * **No `aria-live` on the chart in Shiny**: Shiny marks every output as a
+#'   live region, so screen readers would read out every tooltip, also on mouse
+#'   hover. `ro_e_standard()` removes that from the chart element.
 #'
 #' @inheritParams ro_e_theme
 #' @param axis Character. Arrow-key direction for tooltip navigation. One of
@@ -80,5 +83,6 @@ ro_e_standard <- function(
     ) |>
     ro_e_keyboard_nav(axis = axis) |>
     ro_e_announce_title_first() |>
-    ro_e_sort_axis_labels()
+    ro_e_sort_axis_labels() |>
+    ro_e_remove_aria_live()
 }

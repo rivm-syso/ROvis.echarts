@@ -2,6 +2,8 @@
 
 ### :sparkles: Added
 
+- `ro_e_standard()` removes Shiny's `aria-live` from the chart element, so screen readers no
+  longer read out every tooltip and redraw (#56).
 - The `ro_e_theme()` legend is announced as a group named "Legenda" by screen readers. The
   legend buttons are now labelled with just the series name, without "Legenda: " (#61).
   
