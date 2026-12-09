@@ -23,8 +23,8 @@ What it adds to every \code{.ro-legend-item}:
 \itemize{
 \item \code{tabindex="0"} and \code{role="button"}, so Tab reaches it and it is announced
 as a button.
-\item \code{aria-label} "Legenda: \if{html}{\out{<series>}}", as on the SPIN chart approved for
-accessibility.
+\item \code{aria-label} with the series name. The word "Legenda" is not repeated
+here, because the group around the buttons already says it (DiTo).
 \item \code{aria-pressed}, kept in sync with the series visibility.
 \item Enter / Space toggle the series, same as a mouse click.
 \item A focus outline that only shows for keyboard focus (\verb{:focus-visible}).

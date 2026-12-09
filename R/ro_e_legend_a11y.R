@@ -13,8 +13,8 @@
 #' What it adds to every `.ro-legend-item`:
 #' - `tabindex="0"` and `role="button"`, so Tab reaches it and it is announced
 #'   as a button.
-#' - `aria-label` "Legenda: <series>", as on the SPIN chart approved for
-#'   accessibility.
+#' - `aria-label` with the series name. The word "Legenda" is not repeated
+#'   here, because the group around the buttons already says it (DiTo).
 #' - `aria-pressed`, kept in sync with the series visibility.
 #' - Enter / Space toggle the series, same as a mouse click.
 #' - A focus outline that only shows for keyboard focus (`:focus-visible`).
@@ -42,7 +42,7 @@ ro_e_legend_a11y_js <- function() {
             var name = item.dataset.name;
             item.setAttribute('tabindex', '0');
             item.setAttribute('role', 'button');
-            item.setAttribute('aria-label', 'Legenda: ' + name);
+            item.setAttribute('aria-label', name);
             item.setAttribute('aria-pressed', 'true');
 
             item.addEventListener('keydown', function(ev) {

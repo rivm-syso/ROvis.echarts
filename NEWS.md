@@ -2,7 +2,8 @@
 
 ### :sparkles: Added
 
-- The `ro_e_theme()` legend is announced as a group named "Legenda" by screen readers (#61).
+- The `ro_e_theme()` legend is announced as a group named "Legenda" by screen readers. The
+  legend buttons are now labelled with just the series name, without "Legenda: " (#61).
 
 # ROvis.echarts 0.1.0
 
