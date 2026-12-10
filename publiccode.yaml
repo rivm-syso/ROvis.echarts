@@ -1,0 +1,66 @@
+# This repository adheres to the publiccode.yml standard by including this
+# metadata file that makes public software easily discoverable.
+# More info at https://github.com/publiccodeyml/publiccode.yml
+
+publiccodeYmlVersion: "0.4"
+
+name: ROvis.echarts
+applicationSuite: ROvis
+url: "https://github.com/rivm-syso/ROvis.echarts"
+landingURL: "https://rivm-syso.github.io/ROvis.echarts/"
+softwareVersion: "0.1.0"
+
+logo: "man/figures/logo.png"
+
+softwareType: library
+platforms:
+  - web
+
+categories:
+  - it-development
+  - data-visualization
+
+developmentStatus: stable
+
+description:
+  en:
+    shortDescription: >-
+      Accessible 'echarts4r' plots with Rijksoverheid styling.
+    longDescription: >
+      ROvis.echarts provides accessible, keyboard-navigable 'echarts4r'
+      charts and themed visualisations styled to the Rijksoverheid (Dutch
+      national government) house style. It adds screen-reader announcements,
+      keyboard navigation for chart axes and legends, and consistent colours
+      and fonts, so that interactive charts built with 'echarts4r' meet
+      government accessibility (WCAG) requirements out of the box. The
+      package is part of the ROvis family and builds on the shared colour
+      palettes and helpers provided by ROvis.utils.
+    features:
+      - Rijkshuisstijl colour themes for 'echarts4r' charts
+      - Keyboard navigation across chart axes and series
+      - Screen-reader friendly title and legend announcements
+      - Sorted axis labels and accessible tooltips
+
+legal:
+  license: EUPL-1.2
+  mainCopyrightOwner: Rijksinstituut voor Volksgezondheid en Milieu (RIVM)
+
+organisation:
+  name: Rijksinstituut voor Volksgezondheid en Milieu (RIVM)
+  uri: "https://www.rivm.nl"
+
+intendedAudience:
+  countries:
+    - NL
+
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - en
+
+maintenance:
+  type: internal
+  contacts:
+    - name: ROvis team
+      email: spin@rivm.nl
+      affiliation: Rijksinstituut voor Volksgezondheid en Milieu (RIVM)
