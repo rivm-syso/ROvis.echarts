@@ -14,7 +14,7 @@ logo: "man/figures/logo.png"
 
 softwareType: library
 platforms:
-  - web
+  - R
 
 categories:
   - it-development
@@ -31,10 +31,12 @@ description:
       charts and themed visualisations styled to the Rijksoverheid (Dutch
       national government) house style. It adds screen-reader announcements,
       keyboard navigation for chart axes and legends, and consistent colours
-      and fonts, so that interactive charts built with 'echarts4r' meet
-      government accessibility (WCAG) requirements out of the box. The
-      package is part of the ROvis family and builds on the shared colour
-      palettes and helpers provided by ROvis.utils.
+      and fonts, so that interactive charts built with 'echarts4r' are
+      designed to help teams meet government accessibility (WCAG)
+      guidelines. Actual compliance still depends on how the chart is
+      configured and used. The package is part of the ROvis family and
+      builds on the shared colour palettes and helpers provided by
+      ROvis.utils.
     features:
       - Rijkshuisstijl colour themes for 'echarts4r' charts
       - Keyboard navigation across chart axes and series
