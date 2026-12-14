@@ -10,7 +10,8 @@ ro_e_standard(
   fixed_aspect = TRUE,
   font = NULL,
   renderer = "svg",
-  axis = NULL
+  axis = NULL,
+  min_width = NULL
 )
 }
 \arguments{
@@ -40,6 +41,12 @@ Defaults to \code{"svg"} to comply with accessibility standards.}
 \item{axis}{Character. Arrow-key direction for tooltip navigation. One of
 \code{"horizontal"} (ArrowLeft / ArrowRight), \code{"vertical"} (ArrowUp / ArrowDown),
 or \code{"both"}. Default \code{NULL} auto-detects from the chart orientation.}
+
+\item{min_width}{\code{NULL} (default) or a whole number: the minimum width of the
+chart in pixels. On a narrower screen, or at high zoom, the chart keeps this width
+and scrolls sideways, so the axis labels don't overlap. \code{766} matches the
+minimum width in ROvis.shiny. You don't need it in a ROvis.shiny panel, which
+already scrolls.}
 }
 \value{
 The modified echarts4r object.
@@ -103,6 +110,7 @@ Other echarts4r:
 \code{\link[=ro_e_keyboard_nav]{ro_e_keyboard_nav()}},
 \code{\link[=ro_e_keyboard_nav_axis_js]{ro_e_keyboard_nav_axis_js()}},
 \code{\link[=ro_e_legend_a11y_js]{ro_e_legend_a11y_js()}},
+\code{\link[=ro_e_min_width]{ro_e_min_width()}},
 \code{\link[=ro_e_sort_axis_labels]{ro_e_sort_axis_labels()}},
 \code{\link[=ro_e_theme]{ro_e_theme()}},
 \code{\link[=ro_e_theme_list]{ro_e_theme_list()}},

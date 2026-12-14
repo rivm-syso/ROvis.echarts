@@ -4,7 +4,10 @@
 
 - The `ro_e_theme()` legend is announced as a group named "Legenda" by screen readers. The
   legend buttons are now labelled with just the series name, without "Legenda: " (#61).
-  
+- `ro_e_theme()` and `ro_e_standard()` get a `min_width` argument, e.g. `min_width = 766`. On a
+  narrower screen the chart keeps that width and scrolls sideways, instead of shrinking until
+  the axis labels overlap (#62).
+
 ### :bug: Fixed
 
 - `ro_e_theme()` keeps a value-axis label formatter set by the user, e.g. a percentage axis (#46).

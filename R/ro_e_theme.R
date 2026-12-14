@@ -49,6 +49,11 @@
 #' system.
 #' @param renderer The renderer to use. One of `"svg"` or `"canvas"`.
 #' Defaults to `"svg"` to comply with accessibility standards.
+#' @param min_width `NULL` (default) or a whole number: the minimum width of the
+#' chart in pixels. On a narrower screen, or at high zoom, the chart keeps this width
+#' and scrolls sideways, so the axis labels don't overlap. `766` matches the
+#' minimum width in ROvis.shiny. You don't need it in a ROvis.shiny panel, which
+#' already scrolls.
 #'
 #' @return The modified echarts4r object.
 #'
@@ -77,8 +82,10 @@ ro_e_theme <- function(
   palette = "categorical",
   fixed_aspect = TRUE,
   font = NULL,
-  renderer = "svg"
+  renderer = "svg",
+  min_width = NULL
 ) {
+  check_number_whole(min_width, min = 1, allow_null = TRUE)
   renderer <- arg_match(renderer, c("svg", "canvas"))
   e$x$renderer <- renderer
 
@@ -123,7 +130,7 @@ ro_e_theme <- function(
   tmp <- tempfile(fileext = ".json")
   jsonlite::write_json(theme, tmp, auto_unbox = TRUE)
   e <- e_theme_custom(e, tmp)
-  onRender(
+  e <- onRender(
     e,
     ro_e_build_onrender_js(
       palette_colors,
@@ -134,6 +141,7 @@ ro_e_theme <- function(
       show_legend = !isFALSE(e$x$opts$legend$show)
     )
   )
+  ro_e_min_width(e, min_width)
 }
 
 
