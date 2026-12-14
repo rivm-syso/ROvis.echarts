@@ -6,6 +6,9 @@
   longer read out every tooltip and redraw (#56).
 - The `ro_e_theme()` legend is announced as a group named "Legenda" by screen readers. The
   legend buttons are now labelled with just the series name, without "Legenda: " (#61).
+- `ro_e_group_axis_labels()`: groups the y-axis name/labels and x-axis name/labels into their
+  own SVG groups right after the title, so screen readers announce the title, then both axes,
+  before the data.
   
 ### :bug: Fixed
 
@@ -17,8 +20,13 @@
   `Cases: 400 value`).
 - `ro_e_theme()` no longer cuts off the x-axis name on a value x-axis, such as a scatter
   or horizontal bar chart (#70).
+- `ro_e_theme()` keeps the x-axis name of a horizontal bar chart visible on narrow charts,
+  such as at 200% zoom (#64).
 - `ro_e_theme()` no longer draws its HTML legend when the legend is turned off with
   `e_legend(show = FALSE)` (#60).
+- The tooltip markers, legend icons, and emphasis border colors now use the chart's
+  actual resolved colors, so they stay correct when the user overrides the palette
+  with `e_color()` (#78).
 
 # ROvis.echarts 0.1.0
 

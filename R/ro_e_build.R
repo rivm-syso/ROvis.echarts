@@ -108,6 +108,10 @@ ro_e_build_onrender_js <- function(
       var xTitle = (opt0.xAxis && opt0.xAxis[0] && opt0.xAxis[0].name) || '';
       var yTitle = (opt0.yAxis && opt0.yAxis[0] && opt0.yAxis[0].name) || '';
 
+      // opt0.color is the chart's actual resolved color list: the theme palette,
+      // unless the user overrode it with e_color(), in which case that wins.
+      var resolvedColors = (opt0.color && opt0.color.length) ? opt0.color : palette;
+
       // ECharts nameTextStyle.padding on a value axis uses a rotated coordinate
       // system, so the label ends up in the wrong place on a horizontal bar chart.
       // We capture the name early, clear it from the axis, and re-draw it as a
@@ -172,7 +176,7 @@ ro_e_build_onrender_js <- function(
               '<span>' + p.seriesName + ': <b>' + val + '</b></span></div>';
           });
         } else {
-          var col = params.color || palette[params.seriesIndex % palette.length];
+          var col = params.color || resolvedColors[params.seriesIndex % resolvedColors.length];
           out += '<div style=\"display:flex;align-items:center;margin-bottom:4px;\">' +
             marker(col) + '<b>' + params.seriesName + '</b></div>';
           if (params.name) {
@@ -239,7 +243,7 @@ ro_e_build_onrender_js <- function(
       // the series color dynamically.
       var seriesEmphasis = (opt0.series || []).map(function(s, i) {
         return {
-          emphasis: { itemStyle: { borderColor: palette[i % palette.length] } },
+          emphasis: { itemStyle: { borderColor: resolvedColors[i % resolvedColors.length] } },
           blur: { itemStyle: { opacity: s.type === 'line' ? 0 : 0.3 } }
         };
       });
@@ -311,10 +315,13 @@ ro_e_build_onrender_js <- function(
           try {
             rect = chart.getModel().getComponent('grid', 0).coordinateSystem.getRect();
             var targetGridH = Math.round(rect.width / 3);
-            opts.grid = { bottom: Math.max(chartH - rect.y - targetGridH, naturalAxisAreaH + 3) };
+            // On a narrow chart the minimum axis area wins, so the plot area ends
+            // above its target height. Place the name from the bottom we set (#64).
+            var gridBottom = Math.max(chartH - rect.y - targetGridH, naturalAxisAreaH + 3);
+            opts.grid = { bottom: gridBottom };
             if (container) container.style.left = rect.x + 'px';
             if (hBarXName) {
-              opts.graphic = [xNameGraphic(rect, rect.y + targetGridH + 25)];
+              opts.graphic = [xNameGraphic(rect, chartH - gridBottom + 25)];
             }
           } catch(e) { console.warn('ROvis: could not read grid rect in fixed-aspect layout.', e); }
         } else {
@@ -322,9 +329,13 @@ ro_e_build_onrender_js <- function(
           try {
             rect = chart.getModel().getComponent('grid', 0).coordinateSystem.getRect();
             if (container) container.style.left = rect.x + 'px';
-            if (legendH > 0) opts.grid = { bottom: naturalAxisAreaH + legendH + 3 };
+            // rect is read before grid.bottom is set, so place the name from the
+            // bottom we set, not from rect (#64).
+            var freeBottom = legendH > 0 ? naturalAxisAreaH + legendH + 3 : null;
+            if (freeBottom !== null) opts.grid = { bottom: freeBottom };
             if (hBarXName) {
-              opts.graphic = [xNameGraphic(rect, rect.y + rect.height + 25)];
+              var plotEnd = freeBottom !== null ? chart.getHeight() - freeBottom : rect.y + rect.height;
+              opts.graphic = [xNameGraphic(rect, plotEnd + 25)];
             }
           } catch(e) { console.warn('ROvis: could not read grid rect in free-height layout.', e); }
         }
@@ -383,7 +394,7 @@ ro_e_build_onrender_js <- function(
           var icon = document.createElement('span');
           icon.className = 'ro-legend-icon';
           icon.style.cssText = 'display:inline-block;width:24px;height:12px;flex-shrink:0;border-radius:0;' +
-            'background-color:' + palette[i % palette.length] + ';';
+            'background-color:' + resolvedColors[i % resolvedColors.length] + ';';
 
           var text = document.createElement('span');
           text.className = 'ro-legend-text';
