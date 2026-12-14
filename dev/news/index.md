@@ -10,6 +10,10 @@
   legend buttons are now labelled with just the series name, without
   “Legenda:”
   ([\#61](https://github.com/rivm-syso/ROvis.echarts/issues/61)).
+- [`ro_e_group_axis_labels()`](https://rivm-syso.github.io/ROvis.echarts/dev/reference/ro_e_group_axis_labels.md):
+  groups the y-axis name/labels and x-axis name/labels into their own
+  SVG groups right after the title, so screen readers announce the
+  title, then both axes, before the data.
 
 #### 🐛 Fixed
 
