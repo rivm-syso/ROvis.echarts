@@ -7,6 +7,9 @@
 - `ro_e_theme()` and `ro_e_standard()` get a `min_width` argument, e.g. `min_width = 766`. On a
   narrower screen the chart keeps that width and scrolls sideways, instead of shrinking until
   the axis labels overlap (#62).
+- `ro_e_group_axis_labels()`: groups the y-axis name/labels and x-axis name/labels into their
+  own SVG groups right after the title, so screen readers announce the title, then both axes,
+  before the data.
 
 ### :bug: Fixed
 
@@ -22,6 +25,9 @@
   such as at 200% zoom (#64).
 - `ro_e_theme()` no longer draws its HTML legend when the legend is turned off with
   `e_legend(show = FALSE)` (#60).
+- The tooltip markers, legend icons, and emphasis border colors now use the chart's
+  actual resolved colors, so they stay correct when the user overrides the palette
+  with `e_color()` (#78).
 
 # ROvis.echarts 0.1.0
 

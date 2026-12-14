@@ -82,5 +82,6 @@ ro_e_standard <- function(
     ) |>
     ro_e_keyboard_nav(axis = axis) |>
     ro_e_announce_title_first() |>
-    ro_e_sort_axis_labels()
+    ro_e_sort_axis_labels() |>
+    ro_e_group_axis_labels()
 }
