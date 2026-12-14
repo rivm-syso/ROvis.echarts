@@ -8,6 +8,14 @@
   own SVG groups right after the title, so screen readers announce the title, then both axes,
   before the data.
   
+### :hammer_and_wrench: Changed
+
+- Keyboard navigation in `ro_e_standard()` moves focus between the bars and points themselves,
+  instead of moving a tooltip while the chart has focus. Tab goes to the first bar or point and
+  the arrow keys to the next one, through all series. Other chart types, such as a heatmap or
+  map, get the same navigation by default. Screen readers read out the bar or point
+  that has focus, so the hidden `aria-live` region is gone (#55).
+
 ### :bug: Fixed
 
 - `ro_e_theme()` keeps a value-axis label formatter set by the user, e.g. a percentage axis (#46).

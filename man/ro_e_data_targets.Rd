@@ -18,7 +18,7 @@ The modified echarts4r object.
 }
 \description{
 Internal. Every bar or point becomes a focusable element that screen readers
-read out when it gets focus. Works for bar, line and scatter series.
+read out when it gets focus.
 }
 \details{
 What the user gets:
@@ -34,25 +34,24 @@ point or dot shows the tooltip of the chart and a ring in its colour.
 chart has a grouped tooltip: the text of each dot then includes the line.
 \item Enter and Space show the tooltip of a bar again.
 \item Escape on a line point or dot hides the tooltip and removes focus.
+\item Any other chart type (e.g. a heatmap, boxplot or map) gets the same
+navigation by default: one stop per item, all four arrow keys, and a tooltip
+with the values of that item. Error bars only get stops when there is nothing
+else in the chart.
 \item Moving the mouse over the chart removes focus from a bar.
 }
 }
 \seealso{
 Other echarts4r:
 \code{\link[=ro_e_announce_title_first]{ro_e_announce_title_first()}},
-\code{\link[=ro_e_build_keyboard_nav_js]{ro_e_build_keyboard_nav_js()}},
 \code{\link[=ro_e_build_onrender_js]{ro_e_build_onrender_js()}},
 \code{\link[=ro_e_data_targets_js]{ro_e_data_targets_js()}},
-\code{\link[=ro_e_detect_axis_orientation]{ro_e_detect_axis_orientation()}},
 \code{\link[=ro_e_group_axis_labels]{ro_e_group_axis_labels()}},
-\code{\link[=ro_e_keyboard_nav]{ro_e_keyboard_nav()}},
-\code{\link[=ro_e_keyboard_nav_axis_js]{ro_e_keyboard_nav_axis_js()}},
 \code{\link[=ro_e_legend_a11y_js]{ro_e_legend_a11y_js()}},
 \code{\link[=ro_e_sort_axis_labels]{ro_e_sort_axis_labels()}},
 \code{\link[=ro_e_standard]{ro_e_standard()}},
 \code{\link[=ro_e_theme]{ro_e_theme()}},
-\code{\link[=ro_e_theme_list]{ro_e_theme_list()}},
-\code{\link[=ro_e_tooltip_announce_js]{ro_e_tooltip_announce_js()}}
+\code{\link[=ro_e_theme_list]{ro_e_theme_list()}}
 }
 \concept{echarts4r}
 \keyword{internal}

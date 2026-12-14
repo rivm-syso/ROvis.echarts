@@ -1,56 +1,5 @@
 # Internal helpers ---------------------------------------------------------
 
-#' Wraps the axis JS snippet in the full onRender callback template.
-#'
-#' The listener sits on the chart element, not on `window`, so the arrow keys
-#' only act on the chart that has focus (not on every chart on the page, and
-#' not while typing in an input). The chart gets `tabindex="0"` so Tab reaches
-#' it, and a focus outline for keyboard focus only (`:focus-visible`).
-#'
-#' @keywords internal
-#'
-#' @param axis_js Character. Output of ro_e_keyboard_nav_axis_js().
-#' @param announce Logical. When TRUE (default) the tooltip text is read out
-#'   to screen readers after every arrow key, via ro_e_tooltip_announce_js().
-#' @family echarts4r
-#' @return A single JavaScript string ready for htmlwidgets::onRender().
-ro_e_build_keyboard_nav_js <- function(axis_js, announce = TRUE) {
-  announce_js <- if (announce) ro_e_tooltip_announce_js() else ""
-  announce_call <- if (announce) "announceTooltip();" else ""
-
-  sprintf(
-    "function(el) {
-      const myChart = echarts.getInstanceByDom(el)
-      if (!myChart) return;
-      var idx = 0
-      var sidx = 0
-
-      if (!document.getElementById('ro-keyboard-nav-style')) {
-        var style = document.createElement('style');
-        style.id = 'ro-keyboard-nav-style';
-        style.textContent =
-          '.ro-keyboard-nav:focus { outline: none; }' +
-          '.ro-keyboard-nav:focus-visible { outline: 2px solid #333333; outline-offset: 2px; }';
-        document.head.appendChild(style);
-      }
-      el.classList.add('ro-keyboard-nav');
-      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-%s
-      el.addEventListener('keydown', function(pp) {
-        if (pp.code.indexOf('Arrow') !== 0) return;
-        pp.preventDefault();
-        %s
-        %s
-      })
-    }",
-    announce_js,
-    axis_js,
-    announce_call
-  )
-}
-
-# onRender helper -----------------------------------------------------------
-
 #' Builds the single onRender JS for the RO theme.
 #'
 #' Handles legend replacement, tooltip formatter, and axis number formatting in

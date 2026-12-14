@@ -42,3 +42,10 @@ test_that("ro_e_data_targets labels every item and uses no live region", {
   expect_match(js, "setAttribute('aria-label'", fixed = TRUE)
   expect_no_match(js, "aria-live", fixed = TRUE)
 })
+
+test_that("ro_e_data_targets has a default for other chart types", {
+  js <- ro_e_data_targets_js()
+
+  expect_match(js, "getItemGraphicEl", fixed = TRUE)
+  expect_match(js, "known ? type : 'other'", fixed = TRUE)
+})

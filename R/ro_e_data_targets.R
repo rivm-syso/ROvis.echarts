@@ -3,7 +3,7 @@
 #' Make every bar and point reachable by keyboard
 #'
 #' Internal. Every bar or point becomes a focusable element that screen readers
-#' read out when it gets focus. Works for bar, line and scatter series.
+#' read out when it gets focus.
 #'
 #' What the user gets:
 #' - Tab goes to the first bar or point, the next Tab to the legend.
@@ -17,6 +17,10 @@
 #'   chart has a grouped tooltip: the text of each dot then includes the line.
 #' - Enter and Space show the tooltip of a bar again.
 #' - Escape on a line point or dot hides the tooltip and removes focus.
+#' - Any other chart type (e.g. a heatmap, boxplot or map) gets the same
+#'   navigation by default: one stop per item, all four arrow keys, and a tooltip
+#'   with the values of that item. Error bars only get stops when there is nothing
+#'   else in the chart.
 #' - Moving the mouse over the chart removes focus from a bar.
 #'
 #' @param e An echarts4r object.
@@ -89,8 +93,23 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
       // Data ---------------------------------------------------------------
 
+      // The box around whatever ECharts drew for an item, for any chart type.
+      function getShapeBox(shape) {
+        if (!shape) return null;
+        var rect = shape.getBoundingRect().clone();
+        var transform = shape.getComputedTransform();
+        if (transform) rect.applyTransform(transform);
+        if (!isFinite(rect.x + rect.y + rect.width + rect.height)) return null;
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      }
+
+      function isCartesian(series) {
+        return !!series.coordinateSystem && series.coordinateSystem.type === 'cartesian2d';
+      }
+
       // Position of a bar or point, or null when ECharts doesn't draw it.
       function getBox(data, i, type) {
+        if (type === 'other') return getShapeBox(data.getItemGraphicEl(i));
         if (type === 'bar') {
           var r = data.getItemLayout(i);
           if (!r || !isFinite(r.x + r.y + r.width + r.height)) return null;
@@ -173,10 +192,11 @@ ro_e_data_targets_js <- function(axis = NULL) {
       // its own (see isCoveredByDots()).
       function tooltipHtml(series, data, i) {
         var tooltip = chart.getModel().getComponent('tooltip');
-        var single = getParams(series, data, i, isAxisTooltip());
+        var isAxis = isAxisTooltip() && isCartesian(series);
+        var single = getParams(series, data, i, isAxis);
         var html = '';
 
-        if (isAxisTooltip()) {
+        if (isAxis) {
           var formatter = tooltip.get('formatter');
           if (series.subType !== 'scatter') html = runFormatter(formatter, [single]);
           // A formatter written for several series can fail on one.
@@ -220,11 +240,12 @@ ro_e_data_targets_js <- function(axis = NULL) {
       // Tooltip ------------------------------------------------------------
 
       function showTooltip(item) {
-        if (item.type === 'bar') {
+        if (item.type === 'bar' || item.type === 'other') {
+          var isBar = item.type === 'bar';
           chart.dispatchAction({
             type: 'showTip',
-            x: item.box.x + item.box.width,
-            y: item.box.y,
+            x: item.box.x + item.box.width / (isBar ? 1 : 2),
+            y: item.box.y + (isBar ? 0 : item.box.height / 2),
             tooltip: { formatter: function() { return item.html; } }
           });
         } else {
@@ -253,7 +274,7 @@ ro_e_data_targets_js <- function(axis = NULL) {
         restoreTimer = setTimeout(function() {
           var item = items.find(function(d) { return d.target === document.activeElement; });
           var tip = getTooltipEl();
-          if (!item || item.type !== 'bar' || !tip) return;
+          if (!item || (item.type !== 'bar' && item.type !== 'other') || !tip) return;
           if (htmlToText(tip.innerHTML) !== item.target.getAttribute('aria-label')) showTooltip(item);
         }, 50);
       }
@@ -302,7 +323,7 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
       function addTarget(item) {
         var target = document.createElement('div');
-        target.className = 'ro-data-target' + (item.type === 'bar' ? '' : ' ro-data-target-point');
+        target.className = 'ro-data-target' + (item.type === 'line' || item.type === 'scatter' ? ' ro-data-target-point' : '');
         target.setAttribute('role', 'img');
         item.target = target;
 
@@ -313,7 +334,7 @@ ro_e_data_targets_js <- function(axis = NULL) {
           if (step) {
             var next = items[items.indexOf(item) + step];
             if (next) next.target.focus();
-          } else if (item.type === 'bar' && (ev.key === 'Enter' || ev.key === ' ')) {
+          } else if ((item.type === 'bar' || item.type === 'other') && (ev.key === 'Enter' || ev.key === ' ')) {
             showTooltip(item);
           } else if (item.type !== 'bar' && ev.key === 'Escape') {
             target.blur();
@@ -327,6 +348,42 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
       // Layer --------------------------------------------------------------
 
+      function addItems(series, type, previous, visible) {
+        var data = series.getData();
+
+        for (var i = 0; i < data.count(); i++) {
+          var box = getBox(data, i, type);
+          if (!box) continue;
+
+          var dataIndex = data.getRawIndex(i);
+          var key = series.id + '|' + type + '|' + dataIndex;
+          var item = previous[key] || { type: type };
+          if (!item.target) addTarget(item);
+          item.seriesIndex = series.seriesIndex;
+          item.dataIndex = dataIndex;
+          item.horizontal = type === 'bar' && series.getBaseAxis().dim === 'y';
+
+          var params = series.getDataParams(i);
+          var state = JSON.stringify([box, series.name, params.name, params.value, type === 'scatter' ? visible : null]);
+          if (state !== item.state) {
+            var style = data.getItemVisual(i, 'style') || {};
+            item.state = state;
+            item.box = box;
+            item.html = tooltipHtml(series, data, i);
+            item.target.setAttribute('aria-label', htmlToText(item.html));
+            item.target.style.left = box.x + 'px';
+            item.target.style.top = box.y + 'px';
+            item.target.style.width = box.width + 'px';
+            item.target.style.height = box.height + 'px';
+            item.target.style.setProperty('--ro-target-color', style.stroke || style.fill);
+            // Keep the tooltip with the bar or point when the chart moves.
+            if (document.activeElement === item.target) showTooltip(item);
+          }
+          byKey[key] = item;
+          items.push(item);
+        }
+      }
+
       function update() {
         var previous = byKey;
         items = [];
@@ -338,43 +395,19 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
         // eachSeries() skips series that are switched off in the legend.
         chart.getModel().eachSeries(function(series) {
-          var type = series.subType;
-          if (['bar', 'line', 'scatter'].indexOf(type) === -1) return;
-          if (!series.coordinateSystem || series.coordinateSystem.type !== 'cartesian2d') return;
-          if (isCoveredByDots(series)) return;
-          var data = series.getData();
-
-          for (var i = 0; i < data.count(); i++) {
-            var box = getBox(data, i, type);
-            if (!box) continue;
-
-            var dataIndex = data.getRawIndex(i);
-            var key = series.id + '|' + type + '|' + dataIndex;
-            var item = previous[key] || { type: type };
-            if (!item.target) addTarget(item);
-            item.seriesIndex = series.seriesIndex;
-            item.dataIndex = dataIndex;
-            item.horizontal = type === 'bar' && series.getBaseAxis().dim === 'y';
-
-            var state = JSON.stringify([box, series.name, data.getRawDataItem(i), type === 'scatter' ? visible : null]);
-            if (state !== item.state) {
-              item.state = state;
-              item.box = box;
-              item.html = tooltipHtml(series, data, i);
-              item.target.setAttribute('aria-label', htmlToText(item.html));
-              item.target.style.left = box.x + 'px';
-              item.target.style.top = box.y + 'px';
-              item.target.style.width = box.width + 'px';
-              item.target.style.height = box.height + 'px';
-              item.target.style.setProperty('--ro-target-color', data.getItemVisual(i, 'style').stroke ||
-                data.getItemVisual(i, 'style').fill);
-              // Keep the tooltip with the bar or point when the chart moves.
-              if (document.activeElement === item.target) showTooltip(item);
-            }
-            byKey[key] = item;
-            items.push(item);
-          }
+          if (isCoveredByDots(series) || series.subType === 'custom') return;
+          var type = series.subType === 'effectScatter' ? 'scatter' : series.subType;
+          var known = isCartesian(series) && ['bar', 'line', 'scatter'].indexOf(type) !== -1;
+          addItems(series, known ? type : 'other', previous, visible);
         });
+
+        // Custom series are mostly extras on top of the data, such as error bars.
+        // They only get stops when there is nothing else in the chart.
+        if (!items.length) {
+          chart.getModel().eachSeries(function(series) {
+            if (series.subType === 'custom') addItems(series, 'other', previous, visible);
+          });
+        }
 
         Object.keys(previous).forEach(function(key) {
           if (!byKey[key]) previous[key].target.remove();
@@ -390,6 +423,16 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
       update();
       chart.on('finished', update);
+      // A chart with an endless animation never finishes, so also check now and
+      // then while it is drawing.
+      var drawTimer = null;
+      chart.on('rendered', function() {
+        if (drawTimer) return;
+        drawTimer = setTimeout(function() {
+          drawTimer = null;
+          if (!chart.isDisposed()) update();
+        }, 500);
+      });
 
       // Using the mouse on a bar chart ends keyboard navigation.
       el.addEventListener('mousemove', function() {
