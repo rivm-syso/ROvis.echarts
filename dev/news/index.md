@@ -33,6 +33,11 @@
   no longer draws its HTML legend when the legend is turned off with
   `e_legend(show = FALSE)`
   ([\#60](https://github.com/rivm-syso/ROvis.echarts/issues/60)).
+- The tooltip markers, legend icons, and emphasis border colors now use
+  the chart’s actual resolved colors, so they stay correct when the user
+  overrides the palette with
+  [`e_color()`](https://echarts4r.john-coene.com/reference/e_color.html)
+  ([\#78](https://github.com/rivm-syso/ROvis.echarts/issues/78)).
 
 ## ROvis.echarts 0.1.0
 
