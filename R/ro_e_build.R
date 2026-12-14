@@ -244,6 +244,24 @@ ro_e_build_onrender_js <- function(
         };
       });
 
+      // With colorBy = 'data' every data point has its own color, so the border
+      // color is set per point, from the color ECharts gave it (#63).
+      (opt0.series || []).forEach(function(s, i) {
+        if (s.colorBy !== 'data' || !Array.isArray(s.data)) return;
+        var points = chart.getModel().getSeriesByIndex(i).getData();
+        seriesEmphasis[i].data = s.data.map(function(d, di) {
+          var style = points.getItemVisual(di, 'style');
+          if (!style || !style.fill) return d;
+          var item = (d && typeof d === 'object' && !Array.isArray(d)) ? d : { value: d };
+          var emphasis = item.emphasis || {};
+          return Object.assign({}, item, {
+            emphasis: Object.assign({}, emphasis, {
+              itemStyle: Object.assign({ borderColor: style.fill }, emphasis.itemStyle)
+            })
+          });
+        });
+      });
+
       // One setOption call: legend hide + tooltip formatter + axis formatters
       // + per-series emphasis borderColor. Keeping this as a single call prevents
       // any subsequent merge from re-showing the native legend via theme defaults.

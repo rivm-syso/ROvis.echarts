@@ -121,3 +121,15 @@ test_that("ro_e_build_onrender_js places the value x-axis name below the actual 
   expect_match(js, "xNameGraphic(rect, plotEnd + 25)", fixed = TRUE)
   expect_no_match(js, "rect.y + targetGridH + 25", fixed = TRUE)
 })
+
+test_that("the hover border follows each data point with colorBy = \"data\"", {
+  e <- data_gender |>
+    echarts4r::e_charts(sex) |>
+    echarts4r::e_bar(value, colorBy = "data") |>
+    ro_e_theme(palette = "gender_con")
+
+  expect_equal(e$x$opts$series[[1]]$colorBy, "data")
+  js <- as.character(e$jsHooks$render[[1]]$code)
+  expect_match(js, "s.colorBy !== 'data'", fixed = TRUE)
+  expect_match(js, "getItemVisual(di, 'style')", fixed = TRUE)
+})
