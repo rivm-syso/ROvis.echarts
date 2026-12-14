@@ -253,7 +253,6 @@ ro_e_data_targets_js <- function(axis = NULL) {
             type: 'showTip', seriesIndex: item.seriesIndex, dataIndex: item.dataIndex
           });
         }
-        scrollTooltipIntoView();
       }
 
       function hideTooltip() {
@@ -280,29 +279,21 @@ ro_e_data_targets_js <- function(axis = NULL) {
       }
 
       // On a narrow screen the chart sits in a container that scrolls sideways.
-      function scrollTooltipIntoView() {
-        setTimeout(function() {
-          var tip = getTooltipEl();
-          if (!tip) return;
+      // Bring the bar or point into view, before the tooltip gets its place.
+      function scrollIntoView(item) {
+        item.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
-          var parent = el.parentElement;
-          while (parent && parent !== document.body) {
-            var overflowX = window.getComputedStyle(parent).overflowX;
-            if (overflowX === 'auto' || overflowX === 'scroll') break;
-            parent = parent.parentElement;
-          }
-          if (!parent || parent === document.body) return;
-
-          // ECharts slides the tooltip to its place, so use its end position.
-          var tipLeft = el.getBoundingClientRect().left + (parseFloat(tip.style.left) || 0) +
-            new DOMMatrix(tip.style.transform).m41;
-          var tipRight = tipLeft + tip.offsetWidth;
-          var view = parent.getBoundingClientRect();
-          var left = Math.max(view.left, 0);
-          var right = Math.min(view.right, window.innerWidth);
-          if (tipRight > right) parent.scrollLeft += tipRight - right + 20;
-          else if (tipLeft < left) parent.scrollLeft += tipLeft - left - 20;
-        }, 50);
+        // A bar can be wider than the screen: show the end, next to the tooltip.
+        var parent = el.parentElement;
+        while (parent && parent !== document.body) {
+          var overflowX = window.getComputedStyle(parent).overflowX;
+          if (overflowX === 'auto' || overflowX === 'scroll') break;
+          parent = parent.parentElement;
+        }
+        if (!parent || parent === document.body) return;
+        var end = item.target.getBoundingClientRect().right;
+        var right = Math.min(parent.getBoundingClientRect().right, window.innerWidth);
+        if (end > right) parent.scrollLeft += end - right + 20;
       }
 
       // Keyboard -----------------------------------------------------------
@@ -327,7 +318,10 @@ ro_e_data_targets_js <- function(axis = NULL) {
         target.setAttribute('role', 'img');
         item.target = target;
 
-        target.addEventListener('focus', function() { showTooltip(item); });
+        target.addEventListener('focus', function() {
+          scrollIntoView(item);
+          showTooltip(item);
+        });
         target.addEventListener('blur', hideTooltip);
         target.addEventListener('keydown', function(ev) {
           var step = getStep(ev.key, item);

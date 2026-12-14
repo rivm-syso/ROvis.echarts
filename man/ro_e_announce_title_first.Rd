@@ -34,7 +34,8 @@ Other echarts4r:
 \code{\link[=ro_e_sort_axis_labels]{ro_e_sort_axis_labels()}},
 \code{\link[=ro_e_standard]{ro_e_standard()}},
 \code{\link[=ro_e_theme]{ro_e_theme()}},
-\code{\link[=ro_e_theme_list]{ro_e_theme_list()}}
+\code{\link[=ro_e_theme_list]{ro_e_theme_list()}},
+\code{\link[=ro_e_tooltip_in_view]{ro_e_tooltip_in_view()}}
 }
 \concept{echarts4r}
 \keyword{internal}

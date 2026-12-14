@@ -69,6 +69,8 @@ skipped.
 Other chart types, such as a heatmap or map, work the same way with all
 four arrow keys.
 \item \strong{Escape} hides the tooltip and removes focus, except on bars.
+\item \strong{Tooltip in view}: on a small screen or at high zoom, the tooltip stays
+inside the visible part of the chart.
 \item \strong{Title first}: screen readers announce the chart title before the axes
 and data. Needs \code{renderer = "svg"} (the default).
 \item \strong{Axis label order}: screen readers announce axis labels in axis order
@@ -109,6 +111,7 @@ Other echarts4r:
 \code{\link[=ro_e_legend_a11y_js]{ro_e_legend_a11y_js()}},
 \code{\link[=ro_e_sort_axis_labels]{ro_e_sort_axis_labels()}},
 \code{\link[=ro_e_theme]{ro_e_theme()}},
-\code{\link[=ro_e_theme_list]{ro_e_theme_list()}}
+\code{\link[=ro_e_theme_list]{ro_e_theme_list()}},
+\code{\link[=ro_e_tooltip_in_view]{ro_e_tooltip_in_view()}}
 }
 \concept{echarts4r}
