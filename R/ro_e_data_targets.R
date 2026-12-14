@@ -3,18 +3,20 @@
 #' Make every bar and point reachable by keyboard
 #'
 #' Internal. Every bar or point becomes a focusable element that screen readers
-#' read out when it gets focus. Works for bar and line series.
+#' read out when it gets focus. Works for bar, line and scatter series.
 #'
 #' What the user gets:
 #' - Tab goes to the first bar or point, the next Tab to the legend.
 #' - Arrow keys move focus to the next or previous bar or point, one series
 #'   after the other: left/right on vertical bars, up/down on horizontal bars
-#'   (up is next), all four on lines. Series switched off in the legend are
+#'   (up is next), all four on lines and dots. Series switched off in the legend are
 #'   skipped.
 #' - Focus on a bar shows a tooltip with the value of that bar. Focus on a line
-#'   point shows the tooltip of the chart and a ring in the colour of the line.
+#'   point or dot shows the tooltip of the chart and a ring in its colour.
+#' - A line through dots (e.g. a moving average) has no stops of its own when the
+#'   chart has a grouped tooltip: the text of each dot then includes the line.
 #' - Enter and Space show the tooltip of a bar again.
-#' - Escape on a line point hides the tooltip and removes focus.
+#' - Escape on a line point or dot hides the tooltip and removes focus.
 #' - Moving the mouse over the chart removes focus from a bar.
 #'
 #' @param e An echarts4r object.
@@ -103,42 +105,107 @@ ro_e_data_targets_js <- function(axis = NULL) {
         return { x: p[0] - 5, y: p[1] - 5, width: 10, height: 10 };
       }
 
-      // The tooltip content for one item, from the tooltip formatter of the chart.
-      function tooltipHtml(series, data, i) {
+      // Data index per value on the base axis (category or date), per series.
+      var indexCache = {};
+      function baseIndex(series) {
+        if (!indexCache[series.id]) {
+          var data = series.getData();
+          var dim = data.mapDimension(series.getBaseAxis().dim);
+          var map = new Map();
+          for (var i = 0; i < data.count(); i++) map.set(data.get(dim, i), i);
+          indexCache[series.id] = map;
+        }
+        return indexCache[series.id];
+      }
+
+      function isAxisTooltip() {
+        var tooltip = chart.getModel().getComponent('tooltip');
+        return !!tooltip && tooltip.get('trigger') === 'axis';
+      }
+
+      // What ECharts passes to a tooltip formatter for one item.
+      function getParams(series, data, i, isAxis) {
         var params = series.getDataParams(i);
         params.marker = echarts.format.getTooltipMarker(params.color);
+        if (!isAxis) return params;
 
-        var tooltip = chart.getModel().getComponent('tooltip');
-        var isAxis = !!tooltip && tooltip.get('trigger') === 'axis';
-        var formatter = isAxis
-          ? tooltip.get('formatter')
-          : data.getItemModel(i).get(['tooltip', 'formatter']) || (tooltip && tooltip.get('formatter'));
+        var axis = series.getBaseAxis();
+        var value = data.get(data.mapDimension(axis.dim), i);
+        var isCategory = axis.type === 'category';
+        params.axisDim = axis.dim;
+        params.axisIndex = axis.model.componentIndex;
+        params.axisType = axis.model.type;
+        params.axisId = axis.model.id;
+        params.axisValue = isCategory ? axis.model.getCategories()[value] : value;
+        params.axisValueLabel = isCategory
+          ? String(params.axisValue) : axis.scale.getLabel({ value: value });
+        return params;
+      }
 
-        if (isAxis) {
-          // The same extra fields ECharts gives an axis tooltip formatter.
-          var axis = series.getBaseAxis();
-          var value = data.get(data.mapDimension(axis.dim), i);
-          var isCategory = axis.type === 'category';
-          params.axisDim = axis.dim;
-          params.axisIndex = axis.model.componentIndex;
-          params.axisType = axis.model.type;
-          params.axisId = axis.model.id;
-          params.axisValue = isCategory ? axis.model.getCategories()[value] : value;
-          params.axisValueLabel = isCategory
-            ? String(params.axisValue) : axis.scale.getLabel({ value: value });
-          params = [params];
-        }
+      // The same, for every series with a value at the same place on the axis.
+      function getGroupParams(series, data, i) {
+        var axis = series.getBaseAxis();
+        var value = data.get(data.mapDimension(axis.dim), i);
+        var all = [];
+        chart.getModel().eachSeries(function(other) {
+          if (!other.coordinateSystem || other.coordinateSystem.type !== 'cartesian2d') return;
+          if (other.getBaseAxis() !== axis) return;
+          var idx = baseIndex(other).get(value);
+          if (idx !== undefined) all.push(getParams(other, other.getData(), idx, true));
+        });
+        return all;
+      }
 
+      function runFormatter(formatter, params) {
         var html;
-        if (typeof formatter === 'function') html = formatter(params, '', function() {});
-        if (typeof formatter === 'string') html = echarts.format.formatTpl(formatter, params, true);
+        try {
+          if (typeof formatter === 'function') html = formatter(params, '', function() {});
+          if (typeof formatter === 'string') html = echarts.format.formatTpl(formatter, params, true);
+        } catch (err) {
+          return '';
+        }
         if (html instanceof Element) html = html.outerHTML;
-        if (typeof html === 'string' && html) return html;
+        return typeof html === 'string' ? html : '';
+      }
 
-        var p = isAxis ? params[0] : params;
-        var v = Array.isArray(p.value) ? p.value[p.value.length - 1] : p.value;
-        return echarts.format.encodeHTML(p.name) + '<br>' +
-          echarts.format.encodeHTML(p.seriesName) + ': ' + echarts.format.encodeHTML(String(v));
+      // The tooltip content for one item, from the tooltip formatter of the chart.
+      // Dots get the whole tooltip: the line drawn through them has no stops of
+      // its own (see isCoveredByDots()).
+      function tooltipHtml(series, data, i) {
+        var tooltip = chart.getModel().getComponent('tooltip');
+        var single = getParams(series, data, i, isAxisTooltip());
+        var html = '';
+
+        if (isAxisTooltip()) {
+          var formatter = tooltip.get('formatter');
+          if (series.subType !== 'scatter') html = runFormatter(formatter, [single]);
+          // A formatter written for several series can fail on one.
+          if (!html) html = runFormatter(formatter, getGroupParams(series, data, i));
+        } else {
+          html = runFormatter(
+            data.getItemModel(i).get(['tooltip', 'formatter']) || (tooltip && tooltip.get('formatter')),
+            single
+          );
+        }
+        if (html) return html;
+
+        var v = Array.isArray(single.value) ? single.value[single.value.length - 1] : single.value;
+        return echarts.format.encodeHTML(single.name) + '<br>' +
+          echarts.format.encodeHTML(single.seriesName) + ': ' + echarts.format.encodeHTML(String(v));
+      }
+
+      // A line through dots, e.g. a moving average. With a grouped tooltip the
+      // dots already give its values, so its points need no stops of their own.
+      function isCoveredByDots(series) {
+        if (series.subType !== 'line' || !isAxisTooltip()) return false;
+        var covered = false;
+        chart.getModel().eachSeries(function(other) {
+          if (covered || other.subType !== 'scatter' || !other.coordinateSystem) return;
+          if (other.coordinateSystem.type !== 'cartesian2d' || other.getBaseAxis() !== series.getBaseAxis()) return;
+          var dots = baseIndex(other);
+          covered = Array.from(baseIndex(series).keys()).every(function(v) { return dots.has(v); });
+        });
+        return covered;
       }
 
       // Tooltip content as one line of text, with a comma between the rows.
@@ -264,12 +331,17 @@ ro_e_data_targets_js <- function(axis = NULL) {
         var previous = byKey;
         items = [];
         byKey = {};
+        indexCache = {};
+        // The text of a dot includes other series, so it changes with the legend.
+        var visible = [];
+        chart.getModel().eachSeries(function(series) { visible.push(series.name); });
 
         // eachSeries() skips series that are switched off in the legend.
         chart.getModel().eachSeries(function(series) {
           var type = series.subType;
-          if (type !== 'bar' && type !== 'line') return;
+          if (['bar', 'line', 'scatter'].indexOf(type) === -1) return;
           if (!series.coordinateSystem || series.coordinateSystem.type !== 'cartesian2d') return;
+          if (isCoveredByDots(series)) return;
           var data = series.getData();
 
           for (var i = 0; i < data.count(); i++) {
@@ -284,7 +356,7 @@ ro_e_data_targets_js <- function(axis = NULL) {
             item.dataIndex = dataIndex;
             item.horizontal = type === 'bar' && series.getBaseAxis().dim === 'y';
 
-            var state = JSON.stringify([box, series.name, data.getRawDataItem(i)]);
+            var state = JSON.stringify([box, series.name, data.getRawDataItem(i), type === 'scatter' ? visible : null]);
             if (state !== item.state) {
               item.state = state;
               item.box = box;

@@ -18,7 +18,7 @@ The modified echarts4r object.
 }
 \description{
 Internal. Every bar or point becomes a focusable element that screen readers
-read out when it gets focus. Works for bar and line series.
+read out when it gets focus. Works for bar, line and scatter series.
 }
 \details{
 What the user gets:
@@ -26,12 +26,14 @@ What the user gets:
 \item Tab goes to the first bar or point, the next Tab to the legend.
 \item Arrow keys move focus to the next or previous bar or point, one series
 after the other: left/right on vertical bars, up/down on horizontal bars
-(up is next), all four on lines. Series switched off in the legend are
+(up is next), all four on lines and dots. Series switched off in the legend are
 skipped.
 \item Focus on a bar shows a tooltip with the value of that bar. Focus on a line
-point shows the tooltip of the chart and a ring in the colour of the line.
+point or dot shows the tooltip of the chart and a ring in its colour.
+\item A line through dots (e.g. a moving average) has no stops of its own when the
+chart has a grouped tooltip: the text of each dot then includes the line.
 \item Enter and Space show the tooltip of a bar again.
-\item Escape on a line point hides the tooltip and removes focus.
+\item Escape on a line point or dot hides the tooltip and removes focus.
 \item Moving the mouse over the chart removes focus from a bar.
 }
 }
