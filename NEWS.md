@@ -17,6 +17,9 @@
   or horizontal bar chart (#70).
 - `ro_e_theme()` no longer draws its HTML legend when the legend is turned off with
   `e_legend(show = FALSE)` (#60).
+- The tooltip markers, legend icons, and emphasis border colors now use the chart's
+  actual resolved colors, so they stay correct when the user overrides the palette
+  with `e_color()` (#78).
 
 # ROvis.echarts 0.1.0
 
