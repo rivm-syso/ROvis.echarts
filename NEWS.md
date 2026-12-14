@@ -15,6 +15,8 @@
   `Cases: 400 value`).
 - `ro_e_theme()` no longer cuts off the x-axis name on a value x-axis, such as a scatter
   or horizontal bar chart (#70).
+- `ro_e_theme()` keeps the x-axis name of a horizontal bar chart visible on narrow charts,
+  such as at 200% zoom (#64).
 - `ro_e_theme()` no longer draws its HTML legend when the legend is turned off with
   `e_legend(show = FALSE)` (#60).
 
