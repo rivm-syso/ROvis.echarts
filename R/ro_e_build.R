@@ -311,13 +311,10 @@ ro_e_build_onrender_js <- function(
           try {
             rect = chart.getModel().getComponent('grid', 0).coordinateSystem.getRect();
             var targetGridH = Math.round(rect.width / 3);
-            // On a narrow chart the minimum axis area wins, so the plot area ends
-            // above its target height. Place the name from the bottom we set (#64).
-            var gridBottom = Math.max(chartH - rect.y - targetGridH, naturalAxisAreaH + 3);
-            opts.grid = { bottom: gridBottom };
+            opts.grid = { bottom: Math.max(chartH - rect.y - targetGridH, naturalAxisAreaH + 3) };
             if (container) container.style.left = rect.x + 'px';
             if (hBarXName) {
-              opts.graphic = [xNameGraphic(rect, chartH - gridBottom + 25)];
+              opts.graphic = [xNameGraphic(rect, rect.y + targetGridH + 25)];
             }
           } catch(e) { console.warn('ROvis: could not read grid rect in fixed-aspect layout.', e); }
         } else {
@@ -325,13 +322,9 @@ ro_e_build_onrender_js <- function(
           try {
             rect = chart.getModel().getComponent('grid', 0).coordinateSystem.getRect();
             if (container) container.style.left = rect.x + 'px';
-            // rect is read before grid.bottom is set, so place the name from the
-            // bottom we set, not from rect (#64).
-            var freeBottom = legendH > 0 ? naturalAxisAreaH + legendH + 3 : null;
-            if (freeBottom !== null) opts.grid = { bottom: freeBottom };
+            if (legendH > 0) opts.grid = { bottom: naturalAxisAreaH + legendH + 3 };
             if (hBarXName) {
-              var plotEnd = freeBottom !== null ? chart.getHeight() - freeBottom : rect.y + rect.height;
-              opts.graphic = [xNameGraphic(rect, plotEnd + 25)];
+              opts.graphic = [xNameGraphic(rect, rect.y + rect.height + 25)];
             }
           } catch(e) { console.warn('ROvis: could not read grid rect in free-height layout.', e); }
         }

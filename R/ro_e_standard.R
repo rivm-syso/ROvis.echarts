@@ -28,6 +28,11 @@
 #'   axes where ECharts draws the year label last. Needs `renderer = "svg"`.
 #'
 #' @inheritParams ro_e_theme
+#' @param keyboard Character. Which keyboard model to use. `"ro"` (default) is
+#' the ROvis model described above. A SPIN chart type (`"bargraph"`,
+#' `"barchart"`, `"prpstbarchart"`, `"stbarchart"`, `"colchart"`,
+#' `"grtrendline"`, `"trendline"` or `"linechart"`) uses the approved SPIN
+#' keyboard code instead, see [ro_e_keyboard_spin()]. `axis` is ignored then.
 #' @param axis Character. Arrow-key direction for tooltip navigation. One of
 #' `"horizontal"` (ArrowLeft / ArrowRight), `"vertical"` (ArrowUp / ArrowDown),
 #' or `"both"`. Default `NULL` auto-detects from the chart orientation.
@@ -62,8 +67,11 @@ ro_e_standard <- function(
   fixed_aspect = TRUE,
   font = NULL,
   renderer = "svg",
-  axis = NULL
+  axis = NULL,
+  keyboard = "ro"
 ) {
+  keyboard <- arg_match(keyboard, c("ro", ro_e_keyboard_spin_charts()))
+
   if (identical(renderer, "canvas")) {
     cli_warn(c(
       "!" = "The screen reader fixes in {.fn ro_e_standard} need {.code renderer = \"svg\"}.",
@@ -71,14 +79,21 @@ ro_e_standard <- function(
     ))
   }
 
+  e <- ro_e_theme(
+    e,
+    palette = palette,
+    fixed_aspect = fixed_aspect,
+    font = font,
+    renderer = renderer
+  )
+
+  e <- if (identical(keyboard, "ro")) {
+    ro_e_keyboard_nav(e, axis = axis)
+  } else {
+    ro_e_keyboard_spin(e, chart = keyboard)
+  }
+
   e |>
-    ro_e_theme(
-      palette = palette,
-      fixed_aspect = fixed_aspect,
-      font = font,
-      renderer = renderer
-    ) |>
-    ro_e_keyboard_nav(axis = axis) |>
     ro_e_announce_title_first() |>
     ro_e_sort_axis_labels()
 }
