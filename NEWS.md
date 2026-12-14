@@ -15,6 +15,10 @@
   the arrow keys to the next one, through all series. Other chart types, such as a heatmap or
   map, get the same navigation by default. Screen readers read out the bar or point
   that has focus, so the hidden `aria-live` region is gone (#55).
+- The bar or point that has focus gets a visible outline (#52). Escape hides the tooltip and
+  removes focus, except on bars (#49).
+- The `axis` argument of `ro_e_standard()` now sets which arrow keys move between bars and
+  points. By default, line charts use all four arrow keys instead of only left and right (#55).
 
 ### :bug: Fixed
 
