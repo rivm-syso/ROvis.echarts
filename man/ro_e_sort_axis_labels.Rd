@@ -42,6 +42,7 @@ Other echarts4r:
 \code{\link[=ro_e_data_targets_js]{ro_e_data_targets_js()}},
 \code{\link[=ro_e_group_axis_labels]{ro_e_group_axis_labels()}},
 \code{\link[=ro_e_legend_a11y_js]{ro_e_legend_a11y_js()}},
+\code{\link[=ro_e_remove_aria_live]{ro_e_remove_aria_live()}},
 \code{\link[=ro_e_standard]{ro_e_standard()}},
 \code{\link[=ro_e_theme]{ro_e_theme()}},
 \code{\link[=ro_e_theme_list]{ro_e_theme_list()}},
