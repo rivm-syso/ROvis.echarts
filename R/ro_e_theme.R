@@ -330,7 +330,7 @@ ro_e_theme_list <- function(palette, font_family) {
         label = list(fontWeight = "bold", color = ro_color("hemelblauw"))
       ),
       inactiveStyle = list(
-        textStyle = list(color = ro_color("grijs_6"))
+        textStyle = list(color = "#767676")
       ),
       textStyle = list(color = ro_color("grijs_7"), fontSize = 13)
     ),

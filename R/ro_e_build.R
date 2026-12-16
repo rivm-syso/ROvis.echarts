@@ -380,14 +380,15 @@ ro_e_build_onrender_js <- function(
           item.style.border = '1px solid #aaaaaa';
           item.style.backgroundColor = '';
           item.querySelector('.ro-legend-text').style.cssText =
-            'font-size:13px;color:#696969;font-weight:normal;text-decoration:line-through;font-family:' +
+            'font-size:13px;color:#767676;font-weight:normal;text-decoration:none;font-family:' +
             fontFamily + ';';
           // Switched off: an empty block with a grey border, so the state
-          // doesn't rely on colour alone. #696969 has 5.5:1 on white.
+          // doesn't rely on colour alone. #767676 is the lightest grey with
+          // 4.5:1 on white.
           var icon = item.querySelector('.ro-legend-icon');
           icon.style.opacity = '1';
           icon.style.backgroundColor = 'transparent';
-          icon.style.boxShadow = 'inset 0 0 0 2px #696969';
+          icon.style.boxShadow = 'inset 0 0 0 2px #767676';
         }
 
         seriesNames.forEach(function(name, i) {
