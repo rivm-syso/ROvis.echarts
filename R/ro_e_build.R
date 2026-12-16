@@ -148,6 +148,12 @@ ro_e_build_onrender_js <- function(
         return v[enc && enc.length ? enc[0] : v.length - 1];
       };
 
+      // No value at this point: NA in R arrives as null (or '-'). On a time or
+      // value axis p.value is [x, y], so check the y value, not p.value.
+      var isMissing = function(v) {
+        return v == null || v === '-' || v === '';
+      };
+
       // The axis value in the tooltip header: a date on a time axis, the label
       // as is on a category axis, a Dutch number on a value axis.
       var axisHeader = function(p) {
@@ -169,8 +175,9 @@ ro_e_build_onrender_js <- function(
           out += '<div style=\"margin-bottom:6px;\">' +
             (catTitle ? catTitle + ': ' : '') + '<b>' + axVal + '</b></div>';
           params.forEach(function(p) {
-            if (p.value == null || p.value === '-') return;
-            var val = nlFmt(pointValue(p));
+            var v = pointValue(p);
+            if (isMissing(v)) return;
+            var val = nlFmt(v);
             out += '<div style=\"display:flex;align-items:center;margin:2px 0;\">' +
               marker(p.color) +
               '<span>' + p.seriesName + ': <b>' + val + '</b></span></div>';
@@ -183,9 +190,11 @@ ro_e_build_onrender_js <- function(
             out += '<div style=\"margin:2px 0;\">' +
               (catTitle ? catTitle + ': ' : '') + '<b>' + params.name + '</b></div>';
           }
-          var val = nlFmt(pointValue(params));
-          out += '<div style=\"margin:2px 0;\">' +
-            (valTitle ? valTitle + ': ' : '') + '<b>' + val + '</b></div>';
+          var v = pointValue(params);
+          if (!isMissing(v)) {
+            out += '<div style=\"margin:2px 0;\">' +
+              (valTitle ? valTitle + ': ' : '') + '<b>' + nlFmt(v) + '</b></div>';
+          }
         }
 
         return '<div style=\"font-family:' + fontFamily +
