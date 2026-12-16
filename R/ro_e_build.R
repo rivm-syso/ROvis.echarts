@@ -363,7 +363,10 @@ ro_e_build_onrender_js <- function(
           item.style.backgroundColor = '';
           item.querySelector('.ro-legend-text').style.cssText =
             'font-size:13px;color:#535353;font-weight:normal;font-family:' + fontFamily + ';';
-          item.querySelector('.ro-legend-icon').style.opacity = '1';
+          var icon = item.querySelector('.ro-legend-icon');
+          icon.style.opacity = '1';
+          icon.style.backgroundColor = icon.dataset.color;
+          icon.style.boxShadow = '';
         }
 
         function styleHover(item) {
@@ -377,9 +380,14 @@ ro_e_build_onrender_js <- function(
           item.style.border = '1px solid #aaaaaa';
           item.style.backgroundColor = '';
           item.querySelector('.ro-legend-text').style.cssText =
-            'font-size:13px;color:#c8c8c8;font-weight:normal;text-decoration:none;font-family:' +
+            'font-size:13px;color:#696969;font-weight:normal;text-decoration:line-through;font-family:' +
             fontFamily + ';';
-          item.querySelector('.ro-legend-icon').style.opacity = '0.4';
+          // Switched off: an empty block with a grey border, so the state
+          // doesn't rely on colour alone. #696969 has 5.5:1 on white.
+          var icon = item.querySelector('.ro-legend-icon');
+          icon.style.opacity = '1';
+          icon.style.backgroundColor = 'transparent';
+          icon.style.boxShadow = 'inset 0 0 0 2px #696969';
         }
 
         seriesNames.forEach(function(name, i) {
@@ -395,6 +403,7 @@ ro_e_build_onrender_js <- function(
           icon.className = 'ro-legend-icon';
           icon.style.cssText = 'display:inline-block;width:24px;height:12px;flex-shrink:0;border-radius:0;' +
             'background-color:' + resolvedColors[i % resolvedColors.length] + ';';
+          icon.dataset.color = resolvedColors[i % resolvedColors.length];
 
           var text = document.createElement('span');
           text.className = 'ro-legend-text';

@@ -101,7 +101,7 @@ test_that("theme applies correct legend settings", {
   expect_equal(theme$legend$emphasis$label$fontWeight, "bold")
   expect_equal(theme$legend$emphasis$label$color, ro_color("hemelblauw"))
 
-  expect_equal(theme$legend$inactiveStyle$textStyle$color, "#c8c8c8")
+  expect_equal(theme$legend$inactiveStyle$textStyle$color, ro_color("grijs_6"))
 
   expect_equal(theme$legend$textStyle$fontSize, 13)
 })
