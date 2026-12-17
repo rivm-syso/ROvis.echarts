@@ -59,6 +59,9 @@ for that (recommended).
 
 \itemize{
 \item Series colors from \code{\link[ROvis.utils:ro_color_palette]{ro_color_palette()}} (default: \code{"categorical"}).
+Each series gets one color. For a color per category in a chart with one
+series, add \code{colorBy = "data"} to the series, e.g.
+\code{e_bar(n, colorBy = "data")}.
 \item Title in \code{ro_color("lintblauw")}, subtitle in \code{ro_color("donkerblauw")}.
 \item Axis labels and ticks in \code{ro_color("grijs_7")}.
 \item Horizontal grid lines (value axis); no vertical grid lines.

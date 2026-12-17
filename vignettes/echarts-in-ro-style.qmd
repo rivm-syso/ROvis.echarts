@@ -362,6 +362,35 @@ dat_cases |>
   ro_e_standard(palette = "gender_unc")
 ```
 
+### Series or category: what gets a color?
+
+A chart has categories and series:
+
+* A **category** is a position on the axis. It comes from the column in `e_charts()`.
+* A **series** is a set of values that belong together, with one name in the legend. It comes from `group_by()` (one series per group), or from each `e_bar()` or `e_line()` you add.
+
+In the chart above, the age groups are the categories, because of `e_charts(agegroup)`. Women, men and total are the series, because of `group_by(sex)`. Each series has its own color, and that color is the same in every age group.
+
+By default, **each series gets one color**. A chart with one `e_bar()` and no `group_by()` has only one series, so all its bars have the same color. In the next chart, men and women are the categories on the axis, and the number of cases is the only series. Add `colorBy = "data"` to give **each category its own color** instead:
+
+```{r color-by-category}
+data.frame(
+  sex = factor(c("Men", "Women"), levels = c("Men", "Women")),
+  n = c(3509533, 4012345)
+) |>
+  e_charts(sex) |>
+  e_bar(n, name = "Cases", colorBy = "data") |>
+  e_title("Cases by sex", "One series, gender_con palette") |>
+  e_x_axis(name = "Sex") |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(palette = "gender_con")
+```
+
+The axis labels already show which bar is which, so this chart doesn't need a legend.
+
+The colors follow the order of the categories. The first color of `"gender_con"` is the conventional color for men, so put men first in the factor levels.
+
 ## Accessibility features
 
 Interactive charts need to be accessible to keyboard-only users. `ro_e_standard()` applies `ro_e_theme()` and adds keyboard and screen reader support on top:
