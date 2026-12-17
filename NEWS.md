@@ -10,8 +10,22 @@
   own SVG groups right after the title, so screen readers announce the title, then both axes,
   before the data.
   
+### :hammer_and_wrench: Changed
+
+- Keyboard navigation in `ro_e_standard()` moves focus between the bars and points themselves,
+  instead of moving a tooltip while the chart has focus. Tab goes to the first bar or point and
+  the arrow keys to the next one, through all series. Other chart types, such as a heatmap or
+  map, get the same navigation by default. Screen readers read out the bar or point
+  that has focus, so the hidden `aria-live` region is gone (#55).
+- The bar or point that has focus gets a visible outline (#52). Escape hides the tooltip and
+  removes focus, except on bars (#49).
+- The `axis` argument of `ro_e_standard()` now sets which arrow keys move between bars and
+  points. By default, line charts use all four arrow keys instead of only left and right (#55).
+
 ### :bug: Fixed
 
+- The tooltip stays on screen at 200% zoom and on a phone: inside the chart with `ro_e_theme()`,
+  and inside the visible part of a chart that scrolls sideways with `ro_e_standard()` (#48).
 - `ro_e_theme()` keeps a value-axis label formatter set by the user, e.g. a percentage axis (#46).
 - `ro_e_theme()` keeps a tooltip formatter set with `e_tooltip(formatter = ...)` (#45).
 - The default tooltip header shows dates on a time axis and years as `2016` (not `2.016`), and

@@ -17,31 +17,29 @@ hook attached.
 Internal: called by \code{\link[=ro_e_standard]{ro_e_standard()}}. Shiny gives every output element
 \code{aria-live="polite"}, the chart too. Screen readers then read out every
 change inside the chart: every tooltip (also on mouse hover) and every
-redraw. DiTo asked to remove it ("Overal aria-live attribuut verwijderen").
+redraw.
 }
 \details{
 Shiny only sets the attribute when it binds the output, which happens before
 the chart is rendered, and it doesn't set it again afterwards. So removing it
 once on render is enough. Outside Shiny the attribute isn't there and this
-does nothing. The tooltip live region inside the chart
-(\code{\link[=ro_e_tooltip_announce_js]{ro_e_tooltip_announce_js()}}) is a child element and is not affected.
+does nothing.
 
 Kept in its own function so it can be switched off or changed on its own.
 }
 \seealso{
 Other echarts4r:
 \code{\link[=ro_e_announce_title_first]{ro_e_announce_title_first()}},
-\code{\link[=ro_e_build_keyboard_nav_js]{ro_e_build_keyboard_nav_js()}},
 \code{\link[=ro_e_build_onrender_js]{ro_e_build_onrender_js()}},
-\code{\link[=ro_e_detect_axis_orientation]{ro_e_detect_axis_orientation()}},
-\code{\link[=ro_e_keyboard_nav]{ro_e_keyboard_nav()}},
-\code{\link[=ro_e_keyboard_nav_axis_js]{ro_e_keyboard_nav_axis_js()}},
+\code{\link[=ro_e_data_targets]{ro_e_data_targets()}},
+\code{\link[=ro_e_data_targets_js]{ro_e_data_targets_js()}},
+\code{\link[=ro_e_group_axis_labels]{ro_e_group_axis_labels()}},
 \code{\link[=ro_e_legend_a11y_js]{ro_e_legend_a11y_js()}},
 \code{\link[=ro_e_sort_axis_labels]{ro_e_sort_axis_labels()}},
 \code{\link[=ro_e_standard]{ro_e_standard()}},
 \code{\link[=ro_e_theme]{ro_e_theme()}},
 \code{\link[=ro_e_theme_list]{ro_e_theme_list()}},
-\code{\link[=ro_e_tooltip_announce_js]{ro_e_tooltip_announce_js()}}
+\code{\link[=ro_e_tooltip_in_view]{ro_e_tooltip_in_view()}}
 }
 \concept{echarts4r}
 \keyword{internal}

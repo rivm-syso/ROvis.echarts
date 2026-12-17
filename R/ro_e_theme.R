@@ -340,6 +340,7 @@ ro_e_theme_list <- function(palette, font_family) {
 
     # --- Tooltip --------------------------------------------------------
     tooltip = list(
+      confine = TRUE,
       backgroundColor = "#ffffff",
       borderColor = "#000000",
       borderWidth = 1,
