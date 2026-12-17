@@ -29,6 +29,8 @@
 - The tooltip markers, legend icons, and emphasis border colors now use the chart's
   actual resolved colors, so they stay correct when the user overrides the palette
   with `e_color()` (#78).
+- The default tooltip no longer shows `0` for a series without a value at that point, such
+  as the first days of a 7-day average on a time axis. That series is left out (#87).
 
 # ROvis.echarts 0.1.0
 

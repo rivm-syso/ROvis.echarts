@@ -95,6 +95,15 @@ test_that("ro_e_build_onrender_js formats the tooltip header by axis type (#23)"
   )
 })
 
+test_that("ro_e_build_onrender_js leaves missing values out of the tooltip (#87)", {
+  js <- ro_e_build_onrender_js("#aa0000", "Alpha", "Verdana", "#154273")
+  expect_match(js, "var isMissing", fixed = TRUE)
+  # The value itself is checked, not p.value: on a time axis p.value is [x, y].
+  expect_match(js, "if (isMissing(v)) return;", fixed = TRUE)
+  expect_match(js, "if (!isMissing(v)) {", fixed = TRUE)
+  expect_no_match(js, "if (p.value == null", fixed = TRUE)
+})
+
 test_that("ro_e_build_onrender_js right-aligns the value x-axis name to the plot area", {
   js <- ro_e_build_onrender_js(
     colors = c("#aa0000", "#0000aa"),
