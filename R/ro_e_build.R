@@ -341,7 +341,9 @@ ro_e_build_onrender_js <- function(
           item.style.backgroundColor = '';
           item.querySelector('.ro-legend-text').style.cssText =
             'font-size:13px;color:#535353;font-weight:normal;font-family:' + fontFamily + ';';
-          item.querySelector('.ro-legend-icon').style.opacity = '1';
+          var icon = item.querySelector('.ro-legend-icon');
+          icon.style.opacity = '1';
+          icon.style.backgroundColor = icon.dataset.color;
         }
 
         function styleHover(item) {
@@ -352,12 +354,17 @@ ro_e_build_onrender_js <- function(
         }
 
         function styleHidden(item) {
-          item.style.border = '1px solid #aaaaaa';
+          // Switched off: a dashed border and a light grey block, so the state
+          // doesn't rely on colour alone. #767676 is the lightest grey with
+          // 4.5:1 on white.
+          item.style.border = '1px dashed #767676';
           item.style.backgroundColor = '';
           item.querySelector('.ro-legend-text').style.cssText =
-            'font-size:13px;color:#c8c8c8;font-weight:normal;text-decoration:none;font-family:' +
+            'font-size:13px;color:#767676;font-weight:normal;text-decoration:none;font-family:' +
             fontFamily + ';';
-          item.querySelector('.ro-legend-icon').style.opacity = '0.4';
+          var icon = item.querySelector('.ro-legend-icon');
+          icon.style.opacity = '1';
+          icon.style.backgroundColor = '#cccccc';
         }
 
         seriesNames.forEach(function(name, i) {
@@ -373,6 +380,7 @@ ro_e_build_onrender_js <- function(
           icon.className = 'ro-legend-icon';
           icon.style.cssText = 'display:inline-block;width:24px;height:12px;flex-shrink:0;border-radius:0;' +
             'background-color:' + resolvedColors[i % resolvedColors.length] + ';';
+          icon.dataset.color = resolvedColors[i % resolvedColors.length];
 
           var text = document.createElement('span');
           text.className = 'ro-legend-text';
