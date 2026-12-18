@@ -71,7 +71,8 @@ ro_e_standard <- function(
   fixed_aspect = TRUE,
   font = NULL,
   renderer = "svg",
-  axis = NULL
+  axis = NULL,
+  min_width = NULL
 ) {
   if (identical(renderer, "canvas")) {
     cli_warn(c(
@@ -85,7 +86,8 @@ ro_e_standard <- function(
       palette = palette,
       fixed_aspect = fixed_aspect,
       font = font,
-      renderer = renderer
+      renderer = renderer,
+      min_width = min_width
     ) |>
     ro_e_data_targets(axis = axis) |>
     ro_e_tooltip_in_view() |>

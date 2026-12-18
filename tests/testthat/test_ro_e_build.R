@@ -131,6 +131,23 @@ test_that("ro_e_build_onrender_js places the value x-axis name below the actual 
   expect_no_match(js, "rect.y + targetGridH + 25", fixed = TRUE)
 })
 
+test_that("ro_e_build_onrender_js redoes the layout when the page resizes but el doesn't (#62)", {
+  js <- ro_e_build_onrender_js(
+    colors = c("#aa0000", "#0000aa"),
+    series_names = c("Alpha", "Beta"),
+    font_family = "Verdana",
+    name_color = "#154273"
+  )
+  expect_match(js, "window.addEventListener('resize'", fixed = TRUE)
+  expect_match(js, "current.getWidth() !== el.offsetWidth", fixed = TRUE)
+  expect_match(js, "if (!el._roWindowResize)", fixed = TRUE)
+  expect_match(
+    js,
+    "chart.resize({ width: 'auto', height: 'auto' })",
+    fixed = TRUE
+  )
+})
+
 test_that("the hover border follows each data point with colorBy = \"data\"", {
   e <- data_gender |>
     echarts4r::e_charts(sex) |>

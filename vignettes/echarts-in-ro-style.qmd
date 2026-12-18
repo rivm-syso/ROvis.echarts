@@ -329,6 +329,24 @@ dat_cases |>
   ro_e_standard(fixed_aspect = FALSE)
 ```
 
+## Small screens and zoom
+
+On a phone, or at high zoom, a chart can become so narrow that its axis labels overlap. Set `min_width` to keep the chart at least that many pixels wide. On a narrower screen it then scrolls sideways:
+
+```{r min-width}
+dat_cases |>
+  filter(sex == "Women") |>
+  e_charts(agegroup) |>
+  e_bar(n, name = "Women") |>
+  e_title("At least 766 px wide", "min_width = 766") |>
+  e_x_axis(name = "Age class") |>
+  e_y_axis(name = "Value") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(min_width = 766)
+```
+
+You don't need this inside a ROvis.shiny panel, which already scrolls below 766 px.
+
 ## Color palettes
 
 `ro_e_standard()` accepts a `palette` argument. The available palettes are the same ones used by `ro_color_palette()`:
