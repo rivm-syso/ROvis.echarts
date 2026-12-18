@@ -10,7 +10,8 @@ ro_e_standard(
   fixed_aspect = TRUE,
   font = NULL,
   renderer = "svg",
-  axis = NULL
+  axis = NULL,
+  min_width = NULL
 )
 }
 \arguments{
@@ -37,9 +38,15 @@ system.}
 \item{renderer}{The renderer to use. One of \code{"svg"} or \code{"canvas"}.
 Defaults to \code{"svg"} to comply with accessibility standards.}
 
-\item{axis}{Character. Arrow-key direction for tooltip navigation. One of
-\code{"horizontal"} (ArrowLeft / ArrowRight), \code{"vertical"} (ArrowUp / ArrowDown),
-or \code{"both"}. Default \code{NULL} auto-detects from the chart orientation.}
+\item{axis}{Character. Arrow keys that move between bars and points. One of
+\code{"horizontal"} (left/right), \code{"vertical"} (up/down), or \code{"both"}. Default
+\code{NULL} picks them per chart type, see Accessibility features.}
+
+\item{min_width}{\code{NULL} (default) or a whole number: the minimum width of the
+chart in pixels. On a narrower screen, or at high zoom, the chart keeps this width
+and scrolls sideways, so the axis labels don't overlap. \code{766} matches the
+minimum width in ROvis.shiny. You don't need it in a ROvis.shiny panel, which
+already scrolls.}
 }
 \value{
 The modified echarts4r object.
@@ -58,17 +65,27 @@ without the extra accessibility features, for example for a chart type that
 Screen readers announce each item as a button with its on/off state. This
 is part of the legend that \code{\link[=ro_e_theme]{ro_e_theme()}} draws, so it is there with
 \code{\link[=ro_e_theme]{ro_e_theme()}} too.
-\item \strong{Arrow keys} move the tooltip across data points. The direction is
-auto-detected from the chart orientation (left/right for column and line
-charts, up/down for horizontal bar charts made with
-\code{\link[echarts4r:e_flip_coords]{echarts4r::e_flip_coords()}}), or set explicitly with \code{axis}. The chart
-needs focus first: Tab to it or click it. Screen readers read out the
-tooltip content at every step.
+\item \strong{Tab} goes to the first bar or point, the next Tab to the legend.
+Screen readers read out the category, series and value of the bar or point
+that has focus, and its tooltip shows.
+\item \strong{Arrow keys} move focus to the next or previous bar or point, one series
+after the other: left/right on column charts, up/down on horizontal bar
+charts made with \code{\link[echarts4r:e_flip_coords]{echarts4r::e_flip_coords()}}, all four on line charts.
+Set them explicitly with \code{axis}. Series switched off in the legend are
+skipped.
+Other chart types, such as a heatmap or map, work the same way with all
+four arrow keys.
+\item \strong{Escape} hides the tooltip and removes focus, except on bars.
+\item \strong{Tooltip in view}: on a small screen or at high zoom, the tooltip stays
+inside the visible part of the chart.
 \item \strong{Title first}: screen readers announce the chart title before the axes
 and data. Needs \code{renderer = "svg"} (the default).
 \item \strong{Axis label order}: screen readers announce axis labels in axis order
 (left to right on the x-axis, bottom to top on the y-axis), also on time
 axes where ECharts draws the year label last. Needs \code{renderer = "svg"}.
+\item \strong{No \code{aria-live} on the chart in Shiny}: Shiny marks every output as a
+live region, so screen readers would read out every tooltip, also on mouse
+hover. \code{ro_e_standard()} removes that from the chart element.
 }
 }
 
@@ -97,15 +114,16 @@ data.frame(
 
 Other echarts4r:
 \code{\link[=ro_e_announce_title_first]{ro_e_announce_title_first()}},
-\code{\link[=ro_e_build_keyboard_nav_js]{ro_e_build_keyboard_nav_js()}},
 \code{\link[=ro_e_build_onrender_js]{ro_e_build_onrender_js()}},
-\code{\link[=ro_e_detect_axis_orientation]{ro_e_detect_axis_orientation()}},
-\code{\link[=ro_e_keyboard_nav]{ro_e_keyboard_nav()}},
-\code{\link[=ro_e_keyboard_nav_axis_js]{ro_e_keyboard_nav_axis_js()}},
+\code{\link[=ro_e_data_targets]{ro_e_data_targets()}},
+\code{\link[=ro_e_data_targets_js]{ro_e_data_targets_js()}},
+\code{\link[=ro_e_group_axis_labels]{ro_e_group_axis_labels()}},
 \code{\link[=ro_e_legend_a11y_js]{ro_e_legend_a11y_js()}},
+\code{\link[=ro_e_min_width]{ro_e_min_width()}},
+\code{\link[=ro_e_remove_aria_live]{ro_e_remove_aria_live()}},
 \code{\link[=ro_e_sort_axis_labels]{ro_e_sort_axis_labels()}},
 \code{\link[=ro_e_theme]{ro_e_theme()}},
 \code{\link[=ro_e_theme_list]{ro_e_theme_list()}},
-\code{\link[=ro_e_tooltip_announce_js]{ro_e_tooltip_announce_js()}}
+\code{\link[=ro_e_tooltip_in_view]{ro_e_tooltip_in_view()}}
 }
 \concept{echarts4r}

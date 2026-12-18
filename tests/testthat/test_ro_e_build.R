@@ -95,6 +95,15 @@ test_that("ro_e_build_onrender_js formats the tooltip header by axis type (#23)"
   )
 })
 
+test_that("ro_e_build_onrender_js leaves missing values out of the tooltip (#87)", {
+  js <- ro_e_build_onrender_js("#aa0000", "Alpha", "Verdana", "#154273")
+  expect_match(js, "var isMissing", fixed = TRUE)
+  # The value itself is checked, not p.value: on a time axis p.value is [x, y].
+  expect_match(js, "if (isMissing(v)) return;", fixed = TRUE)
+  expect_match(js, "if (!isMissing(v)) {", fixed = TRUE)
+  expect_no_match(js, "if (p.value == null", fixed = TRUE)
+})
+
 test_that("ro_e_build_onrender_js right-aligns the value x-axis name to the plot area", {
   js <- ro_e_build_onrender_js(
     colors = c("#aa0000", "#0000aa"),
@@ -108,4 +117,45 @@ test_that("ro_e_build_onrender_js right-aligns the value x-axis name to the plot
     fixed = TRUE
   )
   expect_no_match(js, "left: rect.x + rect.width", fixed = TRUE)
+})
+
+test_that("ro_e_build_onrender_js places the value x-axis name below the actual plot area (#64)", {
+  js <- ro_e_build_onrender_js(
+    colors = c("#aa0000", "#0000aa"),
+    series_names = c("Alpha", "Beta"),
+    font_family = "Verdana",
+    name_color = "#154273"
+  )
+  expect_match(js, "xNameGraphic(rect, chartH - gridBottom + 25)", fixed = TRUE)
+  expect_match(js, "xNameGraphic(rect, plotEnd + 25)", fixed = TRUE)
+  expect_no_match(js, "rect.y + targetGridH + 25", fixed = TRUE)
+})
+
+test_that("ro_e_build_onrender_js redoes the layout when the page resizes but el doesn't (#62)", {
+  js <- ro_e_build_onrender_js(
+    colors = c("#aa0000", "#0000aa"),
+    series_names = c("Alpha", "Beta"),
+    font_family = "Verdana",
+    name_color = "#154273"
+  )
+  expect_match(js, "window.addEventListener('resize'", fixed = TRUE)
+  expect_match(js, "current.getWidth() !== el.offsetWidth", fixed = TRUE)
+  expect_match(js, "if (!el._roWindowResize)", fixed = TRUE)
+  expect_match(
+    js,
+    "chart.resize({ width: 'auto', height: 'auto' })",
+    fixed = TRUE
+  )
+})
+
+test_that("the hover border follows each data point with colorBy = \"data\"", {
+  e <- data_gender |>
+    echarts4r::e_charts(sex) |>
+    echarts4r::e_bar(value, colorBy = "data") |>
+    ro_e_theme(palette = "gender_con")
+
+  expect_equal(e$x$opts$series[[1]]$colorBy, "data")
+  js <- as.character(e$jsHooks$render[[1]]$code)
+  expect_match(js, "s.colorBy !== 'data'", fixed = TRUE)
+  expect_match(js, "getItemVisual(di, 'style')", fixed = TRUE)
 })
