@@ -301,7 +301,9 @@ ro_e_build_onrender_js <- function(
             }
           } catch(e) { console.warn('ROvis: could not read grid rect in fixed-aspect layout.', e); }
         } else {
-          chart.resize();
+          // 'auto' measures el again. Without it echarts keeps the last width it
+          // was given, e.g. the page width htmlwidgets passed in (#62).
+          chart.resize({ width: 'auto', height: 'auto' });
           try {
             rect = chart.getModel().getComponent('grid', 0).coordinateSystem.getRect();
             if (container) container.style.left = rect.x + 'px';
@@ -424,6 +426,24 @@ ro_e_build_onrender_js <- function(
           doLayout();
         }
       }).observe(el);
+
+      // In a standalone page htmlwidgets resizes the chart to the width of the page,
+      // not of el. With a minimum width el can be wider than the page, so the chart
+      // is drawn too narrow and the ResizeObserver doesn't fire, because el keeps
+      // its width. Redo the layout after that resize. Added once per element, also
+      // when Shiny renders the chart again; it calls the latest layout (#62).
+      el._roDoLayout = doLayout;
+      if (!el._roWindowResize) {
+        el._roWindowResize = true;
+        window.addEventListener('resize', function() {
+          setTimeout(function() {
+            var current = echarts.getInstanceByDom(el);
+            if (current && el.offsetWidth && current.getWidth() !== el.offsetWidth) {
+              el._roDoLayout();
+            }
+          }, 0);
+        });
+      }
 
       chart.on('globalout', function() {
         chart.dispatchAction({ type: 'hideTip' });

@@ -9,7 +9,8 @@ ro_e_theme(
   palette = "categorical",
   fixed_aspect = TRUE,
   font = NULL,
-  renderer = "svg"
+  renderer = "svg",
+  min_width = NULL
 )
 }
 \arguments{
@@ -35,6 +36,12 @@ system.}
 
 \item{renderer}{The renderer to use. One of \code{"svg"} or \code{"canvas"}.
 Defaults to \code{"svg"} to comply with accessibility standards.}
+
+\item{min_width}{\code{NULL} (default) or a whole number: the minimum width of the
+chart in pixels. On a narrower screen, or at high zoom, the chart keeps this width
+and scrolls sideways, so the axis labels don't overlap. \code{766} matches the
+minimum width in ROvis.shiny. You don't need it in a ROvis.shiny panel, which
+already scrolls.}
 }
 \value{
 The modified echarts4r object.
@@ -100,6 +107,7 @@ Other echarts4r:
 \code{\link[=ro_e_data_targets_js]{ro_e_data_targets_js()}},
 \code{\link[=ro_e_group_axis_labels]{ro_e_group_axis_labels()}},
 \code{\link[=ro_e_legend_a11y_js]{ro_e_legend_a11y_js()}},
+\code{\link[=ro_e_min_width]{ro_e_min_width()}},
 \code{\link[=ro_e_remove_aria_live]{ro_e_remove_aria_live()}},
 \code{\link[=ro_e_sort_axis_labels]{ro_e_sort_axis_labels()}},
 \code{\link[=ro_e_standard]{ro_e_standard()}},

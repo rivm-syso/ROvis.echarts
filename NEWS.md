@@ -6,6 +6,9 @@
   longer read out every tooltip and redraw (#56).
 - The `ro_e_theme()` legend is announced as a group named "Legenda" by screen readers. The
   legend buttons are now labelled with just the series name, without "Legenda: " (#61).
+- `ro_e_theme()` and `ro_e_standard()` get a `min_width` argument, e.g. `min_width = 766`. On a
+  narrower screen the chart keeps that width and scrolls sideways, instead of shrinking until
+  the axis labels overlap (#62).
 - `ro_e_group_axis_labels()`: groups the y-axis name/labels and x-axis name/labels into their
   own SVG groups right after the title, so screen readers announce the title, then both axes,
   before the data.
