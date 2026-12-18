@@ -1,56 +1,5 @@
 # Internal helpers ---------------------------------------------------------
 
-#' Wraps the axis JS snippet in the full onRender callback template.
-#'
-#' The listener sits on the chart element, not on `window`, so the arrow keys
-#' only act on the chart that has focus (not on every chart on the page, and
-#' not while typing in an input). The chart gets `tabindex="0"` so Tab reaches
-#' it, and a focus outline for keyboard focus only (`:focus-visible`).
-#'
-#' @keywords internal
-#'
-#' @param axis_js Character. Output of ro_e_keyboard_nav_axis_js().
-#' @param announce Logical. When TRUE (default) the tooltip text is read out
-#'   to screen readers after every arrow key, via ro_e_tooltip_announce_js().
-#' @family echarts4r
-#' @return A single JavaScript string ready for htmlwidgets::onRender().
-ro_e_build_keyboard_nav_js <- function(axis_js, announce = TRUE) {
-  announce_js <- if (announce) ro_e_tooltip_announce_js() else ""
-  announce_call <- if (announce) "announceTooltip();" else ""
-
-  sprintf(
-    "function(el) {
-      const myChart = echarts.getInstanceByDom(el)
-      if (!myChart) return;
-      var idx = 0
-      var sidx = 0
-
-      if (!document.getElementById('ro-keyboard-nav-style')) {
-        var style = document.createElement('style');
-        style.id = 'ro-keyboard-nav-style';
-        style.textContent =
-          '.ro-keyboard-nav:focus { outline: none; }' +
-          '.ro-keyboard-nav:focus-visible { outline: 2px solid #333333; outline-offset: 2px; }';
-        document.head.appendChild(style);
-      }
-      el.classList.add('ro-keyboard-nav');
-      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-%s
-      el.addEventListener('keydown', function(pp) {
-        if (pp.code.indexOf('Arrow') !== 0) return;
-        pp.preventDefault();
-        %s
-        %s
-      })
-    }",
-    announce_js,
-    axis_js,
-    announce_call
-  )
-}
-
-# onRender helper -----------------------------------------------------------
-
 #' Builds the single onRender JS for the RO theme.
 #'
 #' Handles legend replacement, tooltip formatter, and axis number formatting in
@@ -148,6 +97,12 @@ ro_e_build_onrender_js <- function(
         return v[enc && enc.length ? enc[0] : v.length - 1];
       };
 
+      // No value at this point: NA in R arrives as null (or '-'). On a time or
+      // value axis p.value is [x, y], so check the y value, not p.value.
+      var isMissing = function(v) {
+        return v == null || v === '-' || v === '';
+      };
+
       // The axis value in the tooltip header: a date on a time axis, the label
       // as is on a category axis, a Dutch number on a value axis.
       var axisHeader = function(p) {
@@ -169,8 +124,9 @@ ro_e_build_onrender_js <- function(
           out += '<div style=\"margin-bottom:6px;\">' +
             (catTitle ? catTitle + ': ' : '') + '<b>' + axVal + '</b></div>';
           params.forEach(function(p) {
-            if (p.value == null || p.value === '-') return;
-            var val = nlFmt(pointValue(p));
+            var v = pointValue(p);
+            if (isMissing(v)) return;
+            var val = nlFmt(v);
             out += '<div style=\"display:flex;align-items:center;margin:2px 0;\">' +
               marker(p.color) +
               '<span>' + p.seriesName + ': <b>' + val + '</b></span></div>';
@@ -183,9 +139,11 @@ ro_e_build_onrender_js <- function(
             out += '<div style=\"margin:2px 0;\">' +
               (catTitle ? catTitle + ': ' : '') + '<b>' + params.name + '</b></div>';
           }
-          var val = nlFmt(pointValue(params));
-          out += '<div style=\"margin:2px 0;\">' +
-            (valTitle ? valTitle + ': ' : '') + '<b>' + val + '</b></div>';
+          var v = pointValue(params);
+          if (!isMissing(v)) {
+            out += '<div style=\"margin:2px 0;\">' +
+              (valTitle ? valTitle + ': ' : '') + '<b>' + nlFmt(v) + '</b></div>';
+          }
         }
 
         return '<div style=\"font-family:' + fontFamily +
@@ -246,6 +204,24 @@ ro_e_build_onrender_js <- function(
           emphasis: { itemStyle: { borderColor: resolvedColors[i % resolvedColors.length] } },
           blur: { itemStyle: { opacity: s.type === 'line' ? 0 : 0.3 } }
         };
+      });
+
+      // With colorBy = 'data' every data point has its own color, so the border
+      // color is set per point, from the color ECharts gave it (#63).
+      (opt0.series || []).forEach(function(s, i) {
+        if (s.colorBy !== 'data' || !Array.isArray(s.data)) return;
+        var points = chart.getModel().getSeriesByIndex(i).getData();
+        seriesEmphasis[i].data = s.data.map(function(d, di) {
+          var style = points.getItemVisual(di, 'style');
+          if (!style || !style.fill) return d;
+          var item = (d && typeof d === 'object' && !Array.isArray(d)) ? d : { value: d };
+          var emphasis = item.emphasis || {};
+          return Object.assign({}, item, {
+            emphasis: Object.assign({}, emphasis, {
+              itemStyle: Object.assign({ borderColor: style.fill }, emphasis.itemStyle)
+            })
+          });
+        });
       });
 
       // One setOption call: legend hide + tooltip formatter + axis formatters

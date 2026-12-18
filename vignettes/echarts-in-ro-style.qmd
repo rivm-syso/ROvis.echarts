@@ -380,15 +380,47 @@ dat_cases |>
   ro_e_standard(palette = "gender_unc")
 ```
 
+### Series or category: what gets a color?
+
+A chart has categories and series:
+
+* A **category** is a position on the axis. It comes from the column in `e_charts()`.
+* A **series** is a set of values that belong together, with one name in the legend. It comes from `group_by()` (one series per group), or from each `e_bar()` or `e_line()` you add.
+
+In the chart above, the age groups are the categories, because of `e_charts(agegroup)`. Women, men and total are the series, because of `group_by(sex)`. Each series has its own color, and that color is the same in every age group.
+
+By default, **each series gets one color**. A chart with one `e_bar()` and no `group_by()` has only one series, so all its bars have the same color. In the next chart, men and women are the categories on the axis, and the number of cases is the only series. Add `colorBy = "data"` to give **each category its own color** instead:
+
+```{r color-by-category}
+data.frame(
+  sex = factor(c("Men", "Women"), levels = c("Men", "Women")),
+  n = c(3509533, 4012345)
+) |>
+  e_charts(sex) |>
+  e_bar(n, name = "Cases", colorBy = "data") |>
+  e_title("Cases by sex", "One series, gender_con palette") |>
+  e_x_axis(name = "Sex") |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(palette = "gender_con")
+```
+
+The axis labels already show which bar is which, so this chart doesn't need a legend.
+
+The colors follow the order of the categories. The first color of `"gender_con"` is the conventional color for men, so put men first in the factor levels.
+
 ## Accessibility features
 
 Interactive charts need to be accessible to keyboard-only users. `ro_e_standard()` applies `ro_e_theme()` and adds keyboard and screen reader support on top:
 
-* **Arrow keys** move the tooltip across data points. The direction is auto-detected from the chart orientation (left/right for column and line charts, up/down for horizontal bar charts). You can also set it explicitly with `axis`. The chart needs focus first: Tab to it or click it. Screen readers read out the tooltip content at every step.
-* **Tab** focuses legend items; **Enter** or **Space** toggles them. Screen readers announce each legend item as a button with its on/off state. The legend is part of `ro_e_theme()`, so this also works with the theme alone. A chart with one series has no legend. With more series, turn it off with `e_legend(show = FALSE)`.
+* **Tab** goes to the first bar or point, and the next **Tab** to the legend. Screen readers read out the category, series and value of the bar or point that has focus, and its tooltip shows.
+* **Arrow keys** move to the next or previous bar or point, one series after the other: left/right on column charts, up/down on horizontal bar charts, all four on line charts. You can also set them explicitly with `axis`. Series switched off in the legend are skipped.
+  Other chart types, such as a heatmap or map, work the same way with all four arrow keys.
+* **Escape** hides the tooltip and removes focus, except on bars.
+* **Legend**: **Enter** or **Space** toggles an item. Screen readers announce each legend item as a button with its on/off state. The legend is part of `ro_e_theme()`, so this also works with the theme alone. A chart with one series has no legend. With more series, turn it off with `e_legend(show = FALSE)`.
 * **Screen readers** announce the chart title first, before the axes and data, and read the axis labels in axis order (left to right, bottom to top). This needs `renderer = "svg"`, the default.
 
-Try it on the line chart: Tab to the chart and use the arrow keys, or Tab further to the legend. `ro_e_standard()` takes the same styling arguments as `ro_e_theme()`, plus `axis`:
+Try it on the line chart: Tab to the first point and use the arrow keys, or Tab again to go to the legend. `ro_e_standard()` takes the same styling arguments as `ro_e_theme()`, plus `axis`:
 
 ```{r keyboard-nav}
 dat_weekly |>

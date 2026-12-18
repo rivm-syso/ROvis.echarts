@@ -21,6 +21,9 @@
 #'
 #' @section RO style applied:
 #' * Series colors from [ro_color_palette()] (default: `"categorical"`).
+#'   Each series gets one color. For a color per category in a chart with one
+#'   series, add `colorBy = "data"` to the series, e.g.
+#'   `e_bar(n, colorBy = "data")`.
 #' * Title in `ro_color("lintblauw")`, subtitle in `ro_color("donkerblauw")`.
 #' * Axis labels and ticks in `ro_color("grijs_7")`.
 #' * Horizontal grid lines (value axis); no vertical grid lines.
@@ -345,6 +348,7 @@ ro_e_theme_list <- function(palette, font_family) {
 
     # --- Tooltip --------------------------------------------------------
     tooltip = list(
+      confine = TRUE,
       backgroundColor = "#ffffff",
       borderColor = "#000000",
       borderWidth = 1,
