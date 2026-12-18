@@ -26,6 +26,16 @@ test_that("min_width adds the scroll container after the layout hook", {
   }
 })
 
+test_that("the scroll container only fills a parent that is a fill container", {
+  code <- hook_code(ro_e_theme(bar(), min_width = 766))
+  scroll <- grep("ro-scroll-container", code, fixed = TRUE, value = TRUE)
+  expect_match(
+    scroll,
+    "el.parentNode.classList.contains('html-fill-container')",
+    fixed = TRUE
+  )
+})
+
 test_that("min_width must be a single positive whole number", {
   expect_error(ro_e_theme(bar(), min_width = "766px"), "min_width")
   expect_error(ro_e_theme(bar(), min_width = c(300, 766)), "min_width")

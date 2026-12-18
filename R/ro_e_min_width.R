@@ -40,8 +40,11 @@ ro_e_min_width <- function(e, min_width = NULL) {
       scroller.style.cssText = 'overflow-x:auto;width:100%;';
       // A height in % refers to the parent, so the container has to pass it on.
       if (/%$/.test(el.style.height)) scroller.style.height = el.style.height;
-      // Likewise for a chart that fills its parent, e.g. a bslib card.
-      if (el.classList.contains('html-fill-item')) {
+      // Likewise for a chart that fills its parent, e.g. a bslib card. Only when
+      // that parent is a fill container. Elsewhere the chart would stretch to the
+      // height of the page, with the legend far below the plot.
+      if (el.classList.contains('html-fill-item') &&
+          el.parentNode.classList.contains('html-fill-container')) {
         scroller.classList.add('html-fill-item', 'html-fill-container');
       }
       el.parentNode.insertBefore(scroller, el);
