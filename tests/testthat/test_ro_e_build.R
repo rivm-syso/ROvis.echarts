@@ -125,7 +125,8 @@ test_that("ro_e_build_onrender_js places the value x-axis name below the actual 
 test_that("ro_e_build_onrender_js gives switched-off legend items enough contrast (#59)", {
   js <- ro_e_build_onrender_js("#aa0000", "Alpha", "Verdana", "#154273")
   expect_match(js, "color:#767676;font-weight:normal;text-decoration:none", fixed = TRUE)
-  expect_match(js, "inset 0 0 0 2px #767676", fixed = TRUE)
+  expect_match(js, "item.style.border = '1px dashed #767676'", fixed = TRUE)
+  expect_match(js, "icon.style.backgroundColor = '#cccccc'", fixed = TRUE)
   expect_no_match(js, "#c8c8c8", fixed = TRUE)
   expect_no_match(js, "style.opacity = '0.4'", fixed = TRUE)
 })

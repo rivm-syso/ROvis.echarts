@@ -27,8 +27,8 @@
 - The tooltip markers, legend icons, and emphasis border colors now use the chart's
   actual resolved colors, so they stay correct when the user overrides the palette
   with `e_color()` (#78).
-- A switched-off legend item has enough contrast: grey `#767676` text (4.5:1 on white), and
-  an empty block with a grey border instead of a faded colour (#59).
+- A switched-off legend item has enough contrast: grey `#767676` text (4.5:1 on white),
+  a dashed border in the same grey, and a light grey block instead of a faded colour (#59).
 
 # ROvis.echarts 0.1.0
 
