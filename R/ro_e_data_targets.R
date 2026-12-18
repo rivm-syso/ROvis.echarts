@@ -314,7 +314,8 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
       function addTarget(item) {
         var target = document.createElement('div');
-        target.className = 'ro-data-target' + (item.type === 'line' || item.type === 'scatter' ? ' ro-data-target-point' : '');
+        var isPoint = item.type === 'line' || item.type === 'scatter';
+        target.className = 'ro-data-target' + (isPoint ? ' ro-data-target-point' : '');
         target.setAttribute('role', 'img');
         item.target = target;
 
@@ -358,7 +359,9 @@ ro_e_data_targets_js <- function(axis = NULL) {
           item.horizontal = type === 'bar' && series.getBaseAxis().dim === 'y';
 
           var params = series.getDataParams(i);
-          var state = JSON.stringify([box, series.name, params.name, params.value, type === 'scatter' ? visible : null]);
+          var state = JSON.stringify([
+            box, series.name, params.name, params.value, type === 'scatter' ? visible : null
+          ]);
           if (state !== item.state) {
             var style = data.getItemVisual(i, 'style') || {};
             item.state = state;
