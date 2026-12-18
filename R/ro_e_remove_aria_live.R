@@ -5,13 +5,12 @@
 #' Internal: called by [ro_e_standard()]. Shiny gives every output element
 #' `aria-live="polite"`, the chart too. Screen readers then read out every
 #' change inside the chart: every tooltip (also on mouse hover) and every
-#' redraw. DiTo asked to remove it ("Overal aria-live attribuut verwijderen").
+#' redraw.
 #'
 #' Shiny only sets the attribute when it binds the output, which happens before
 #' the chart is rendered, and it doesn't set it again afterwards. So removing it
 #' once on render is enough. Outside Shiny the attribute isn't there and this
-#' does nothing. The tooltip live region inside the chart
-#' ([ro_e_tooltip_announce_js()]) is a child element and is not affected.
+#' does nothing.
 #'
 #' Kept in its own function so it can be switched off or changed on its own.
 #'

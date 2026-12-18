@@ -10,8 +10,22 @@
   own SVG groups right after the title, so screen readers announce the title, then both axes,
   before the data.
   
+### :hammer_and_wrench: Changed
+
+- Keyboard navigation in `ro_e_standard()` moves focus between the bars and points themselves,
+  instead of moving a tooltip while the chart has focus. Tab goes to the first bar or point and
+  the arrow keys to the next one, through all series. Other chart types, such as a heatmap or
+  map, get the same navigation by default. Screen readers read out the bar or point
+  that has focus, so the hidden `aria-live` region is gone (#55).
+- The bar or point that has focus gets a visible outline (#52). Escape hides the tooltip and
+  removes focus, except on bars (#49).
+- The `axis` argument of `ro_e_standard()` now sets which arrow keys move between bars and
+  points. By default, line charts use all four arrow keys instead of only left and right (#55).
+
 ### :bug: Fixed
 
+- The tooltip stays on screen at 200% zoom and on a phone: inside the chart with `ro_e_theme()`,
+  and inside the visible part of a chart that scrolls sideways with `ro_e_standard()` (#48).
 - `ro_e_theme()` keeps a value-axis label formatter set by the user, e.g. a percentage axis (#46).
 - `ro_e_theme()` keeps a tooltip formatter set with `e_tooltip(formatter = ...)` (#45).
 - The default tooltip header shows dates on a time axis and years as `2016` (not `2.016`), and
@@ -22,6 +36,8 @@
   or horizontal bar chart (#70).
 - `ro_e_theme()` keeps the x-axis name of a horizontal bar chart visible on narrow charts,
   such as at 200% zoom (#64).
+- With a color per category (`e_bar(n, colorBy = "data")`), the border of a hovered bar has
+  the color of that bar, not the first palette color (#63).
 - `ro_e_theme()` no longer draws its HTML legend when the legend is turned off with
   `e_legend(show = FALSE)` (#60).
 - The tooltip markers, legend icons, and emphasis border colors now use the chart's
@@ -29,6 +45,8 @@
   with `e_color()` (#78).
 - A switched-off legend item has enough contrast: grey `#767676` text (4.5:1 on white),
   a dashed border in the same grey, and a light grey block instead of a faded colour (#59).
+- The default tooltip no longer shows `0` for a series without a value at that point, such
+  as the first days of a 7-day average on a time axis. That series is left out (#87).
 
 # ROvis.echarts 0.1.0
 
