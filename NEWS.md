@@ -25,7 +25,9 @@
 - The bar or point that has focus gets a visible outline (#52). Escape hides the tooltip and
   removes focus, except on bars (#49).
 - The `axis` argument of `ro_e_standard()` now sets which arrow keys move between bars and
-  points. By default, line charts use all four arrow keys instead of only left and right (#55).
+  points (#55).
+- The other two arrow keys go to the same category in the previous or next series: up and down
+  on line and column charts, left and right on horizontal bar charts (#84).
 
 ### :bug: Fixed
 

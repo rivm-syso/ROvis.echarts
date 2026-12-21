@@ -10,7 +10,8 @@ ro_e_data_targets(e, axis = NULL)
 \item{e}{An echarts4r object.}
 
 \item{axis}{Character. Arrow keys to use: \code{"horizontal"} (left/right),
-\code{"vertical"} (up/down) or \code{"both"}. Default \code{NULL} picks them per
+\code{"vertical"} (up/down) or \code{"both"}. The other two switch between series;
+with \code{"both"} there are none left for that. Default \code{NULL} picks them per
 series type, see above.}
 }
 \value{
@@ -25,9 +26,12 @@ What the user gets:
 \itemize{
 \item Tab goes to the first bar or point, the next Tab to the legend.
 \item Arrow keys move focus to the next or previous bar or point, one series
-after the other: left/right on vertical bars, up/down on horizontal bars
-(up is next), all four on lines and dots. Series switched off in the legend are
-skipped.
+after the other: left/right on lines and vertical bars, up/down on
+horizontal bars (up is next), all four on dots. Series switched off in the
+legend are skipped.
+\item On lines and bars, the other two arrow keys go to the same category in the
+previous or next series: up/down on lines and vertical bars, left/right on
+horizontal bars. A series without a value there is skipped.
 \item Focus on a bar shows a tooltip with the value of that bar. Focus on a line
 point or dot shows the tooltip of the chart. A line point also gets a ring in
 its colour, because the line itself doesn't show where the point is.

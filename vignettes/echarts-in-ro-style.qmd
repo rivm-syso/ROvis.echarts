@@ -414,7 +414,7 @@ The colors follow the order of the categories. The first color of `"gender_con"`
 Interactive charts need to be accessible to keyboard-only users. `ro_e_standard()` applies `ro_e_theme()` and adds keyboard and screen reader support on top:
 
 * **Tab** goes to the first bar or point, and the next **Tab** to the legend. Screen readers read out the category, series and value of the bar or point that has focus, and its tooltip shows.
-* **Arrow keys** move to the next or previous bar or point, one series after the other: left/right on column charts, up/down on horizontal bar charts, all four on line charts. You can also set them explicitly with `axis`. Series switched off in the legend are skipped.
+* **Arrow keys** move to the next or previous bar or point, one series after the other: left/right on line and column charts, up/down on horizontal bar charts. You can also set them explicitly with `axis`. The other two arrow keys go to the same category in the previous or next series. Series switched off in the legend are skipped.
   Other chart types, such as a heatmap or map, work the same way with all four arrow keys.
 * **Escape** hides the tooltip and removes focus, except on bars.
 * **Legend**: **Enter** or **Space** toggles an item. Screen readers announce each legend item as a button with its on/off state. The legend is part of `ro_e_theme()`, so this also works with the theme alone. A chart with one series has no legend. With more series, turn it off with `e_legend(show = FALSE)`.

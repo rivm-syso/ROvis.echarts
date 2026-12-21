@@ -39,7 +39,8 @@ system.}
 Defaults to \code{"svg"} to comply with accessibility standards.}
 
 \item{axis}{Character. Arrow keys that move between bars and points. One of
-\code{"horizontal"} (left/right), \code{"vertical"} (up/down), or \code{"both"}. Default
+\code{"horizontal"} (left/right), \code{"vertical"} (up/down), or \code{"both"}. On line and
+bar charts the other two switch between series, except with \code{"both"}. Default
 \code{NULL} picks them per chart type, see Accessibility features.}
 
 \item{min_width}{\code{NULL} (default) or a whole number: the minimum width of the
@@ -69,10 +70,12 @@ is part of the legend that \code{\link[=ro_e_theme]{ro_e_theme()}} draws, so it 
 Screen readers read out the category, series and value of the bar or point
 that has focus, and its tooltip shows.
 \item \strong{Arrow keys} move focus to the next or previous bar or point, one series
-after the other: left/right on column charts, up/down on horizontal bar
-charts made with \code{\link[echarts4r:e_flip_coords]{echarts4r::e_flip_coords()}}, all four on line charts.
-Set them explicitly with \code{axis}. Series switched off in the legend are
-skipped.
+after the other: left/right on line and column charts, up/down on
+horizontal bar charts made with \code{\link[echarts4r:e_flip_coords]{echarts4r::e_flip_coords()}}. Set them
+explicitly with \code{axis}.
+The other two arrow keys go to the same category in the previous or next
+series, e.g. from women aged 0-9 to men aged 0-9. Series switched off in the
+legend are skipped.
 Other chart types, such as a heatmap or map, work the same way with all
 four arrow keys.
 \item \strong{Escape} hides the tooltip and removes focus, except on bars.

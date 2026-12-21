@@ -18,10 +18,12 @@
 #'   Screen readers read out the category, series and value of the bar or point
 #'   that has focus, and its tooltip shows.
 #' * **Arrow keys** move focus to the next or previous bar or point, one series
-#'   after the other: left/right on column charts, up/down on horizontal bar
-#'   charts made with [echarts4r::e_flip_coords()], all four on line charts.
-#'   Set them explicitly with `axis`. Series switched off in the legend are
-#'   skipped.
+#'   after the other: left/right on line and column charts, up/down on
+#'   horizontal bar charts made with [echarts4r::e_flip_coords()]. Set them
+#'   explicitly with `axis`.
+#'   The other two arrow keys go to the same category in the previous or next
+#'   series, e.g. from women aged 0-9 to men aged 0-9. Series switched off in the
+#'   legend are skipped.
 #'   Other chart types, such as a heatmap or map, work the same way with all
 #'   four arrow keys.
 #' * **Escape** hides the tooltip and removes focus, except on bars.
@@ -40,7 +42,8 @@
 #'
 #' @inheritParams ro_e_theme
 #' @param axis Character. Arrow keys that move between bars and points. One of
-#' `"horizontal"` (left/right), `"vertical"` (up/down), or `"both"`. Default
+#' `"horizontal"` (left/right), `"vertical"` (up/down), or `"both"`. On line and
+#' bar charts the other two switch between series, except with `"both"`. Default
 #' `NULL` picks them per chart type, see Accessibility features.
 #'
 #' @return The modified echarts4r object.
