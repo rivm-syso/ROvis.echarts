@@ -41,10 +41,11 @@
 #'   hover. `ro_e_standard()` removes that from the chart element.
 #'
 #' @inheritParams ro_e_theme
-#' @param axis Character. Arrow keys that move between bars and points. One of
-#' `"horizontal"` (left/right), `"vertical"` (up/down), or `"both"`. On line and
-#' bar charts the other two switch between series, except with `"both"`. Default
-#' `NULL` picks them per chart type, see Accessibility features.
+#' @param axis Character. Arrow keys that move along a series: `"horizontal"`
+#' (left/right), `"vertical"` (up/down), or `"both"`. On line and bar charts, the
+#' pair you don't choose switches between series. With `"both"`, all four keys
+#' move along the series, so you can't switch between series. Default `NULL`
+#' picks the keys per chart type, see Accessibility features.
 #'
 #' @return The modified echarts4r object.
 #'

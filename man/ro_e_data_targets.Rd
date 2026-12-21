@@ -9,10 +9,11 @@ ro_e_data_targets(e, axis = NULL)
 \arguments{
 \item{e}{An echarts4r object.}
 
-\item{axis}{Character. Arrow keys to use: \code{"horizontal"} (left/right),
-\code{"vertical"} (up/down) or \code{"both"}. The other two switch between series;
-with \code{"both"} there are none left for that. Default \code{NULL} picks them per
-series type, see above.}
+\item{axis}{Character. Arrow keys that move along a series: \code{"horizontal"}
+(left/right), \code{"vertical"} (up/down) or \code{"both"}. On lines and bars, the pair
+you don't choose switches between series. With \code{"both"}, all four keys move
+along the series, so you can't switch between series. Default \code{NULL} picks
+the keys per series type, see above.}
 }
 \value{
 The modified echarts4r object.

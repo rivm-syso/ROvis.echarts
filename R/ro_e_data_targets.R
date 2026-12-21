@@ -29,10 +29,11 @@
 #' - Moving the mouse over the chart removes focus from a bar.
 #'
 #' @param e An echarts4r object.
-#' @param axis Character. Arrow keys to use: `"horizontal"` (left/right),
-#' `"vertical"` (up/down) or `"both"`. The other two switch between series;
-#' with `"both"` there are none left for that. Default `NULL` picks them per
-#' series type, see above.
+#' @param axis Character. Arrow keys that move along a series: `"horizontal"`
+#' (left/right), `"vertical"` (up/down) or `"both"`. On lines and bars, the pair
+#' you don't choose switches between series. With `"both"`, all four keys move
+#' along the series, so you can't switch between series. Default `NULL` picks
+#' the keys per series type, see above.
 #'
 #' @return The modified echarts4r object.
 #' @keywords internal

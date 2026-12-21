@@ -38,10 +38,11 @@ system.}
 \item{renderer}{The renderer to use. One of \code{"svg"} or \code{"canvas"}.
 Defaults to \code{"svg"} to comply with accessibility standards.}
 
-\item{axis}{Character. Arrow keys that move between bars and points. One of
-\code{"horizontal"} (left/right), \code{"vertical"} (up/down), or \code{"both"}. On line and
-bar charts the other two switch between series, except with \code{"both"}. Default
-\code{NULL} picks them per chart type, see Accessibility features.}
+\item{axis}{Character. Arrow keys that move along a series: \code{"horizontal"}
+(left/right), \code{"vertical"} (up/down), or \code{"both"}. On line and bar charts, the
+pair you don't choose switches between series. With \code{"both"}, all four keys
+move along the series, so you can't switch between series. Default \code{NULL}
+picks the keys per chart type, see Accessibility features.}
 
 \item{min_width}{\code{NULL} (default) or a whole number: the minimum width of the
 chart in pixels. On a narrower screen, or at high zoom, the chart keeps this width
