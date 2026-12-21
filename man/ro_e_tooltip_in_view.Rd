@@ -27,6 +27,7 @@ ECharts places the tooltip itself, inside the chart (\code{confine = TRUE}, set 
 }
 \seealso{
 Other echarts4r:
+\code{\link[=ro_e_accessible_name]{ro_e_accessible_name()}},
 \code{\link[=ro_e_announce_title_first]{ro_e_announce_title_first()}},
 \code{\link[=ro_e_build_onrender_js]{ro_e_build_onrender_js()}},
 \code{\link[=ro_e_data_targets]{ro_e_data_targets()}},
