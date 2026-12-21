@@ -8,9 +8,12 @@
 #' What the user gets:
 #' - Tab goes to the first bar or point, the next Tab to the legend.
 #' - Arrow keys move focus to the next or previous bar or point, one series
-#'   after the other: left/right on vertical bars, up/down on horizontal bars
-#'   (up is next), all four on lines and dots. Series switched off in the legend are
-#'   skipped.
+#'   after the other: left/right on lines and vertical bars, up/down on
+#'   horizontal bars (up is next), all four on dots. Series switched off in the
+#'   legend are skipped.
+#' - On lines and bars, the other two arrow keys go to the same category in the
+#'   previous or next series: up/down on lines and vertical bars, left/right on
+#'   horizontal bars. A series without a value there is skipped.
 #' - Focus on a bar shows a tooltip with the value of that bar. Focus on a line
 #'   point or dot shows the tooltip of the chart. A line point also gets a ring in
 #'   its colour, because the line itself doesn't show where the point is.
@@ -26,9 +29,11 @@
 #' - Moving the mouse over the chart removes focus from a bar.
 #'
 #' @param e An echarts4r object.
-#' @param axis Character. Arrow keys to use: `"horizontal"` (left/right),
-#' `"vertical"` (up/down) or `"both"`. Default `NULL` picks them per
-#' series type, see above.
+#' @param axis Character. Arrow keys that move along a series: `"horizontal"`
+#' (left/right), `"vertical"` (up/down) or `"both"`. On lines and bars, the pair
+#' you don't choose switches between series. With `"both"`, all four keys move
+#' along the series, so you can't switch between series. Default `NULL` picks
+#' the keys per series type, see above.
 #'
 #' @return The modified echarts4r object.
 #' @keywords internal
@@ -137,6 +142,14 @@ ro_e_data_targets_js <- function(axis = NULL) {
           indexCache[series.id] = map;
         }
         return indexCache[series.id];
+      }
+
+      // Category name or date of an item. Not the position on the axis: that can
+      // differ between two axes.
+      function getCategory(series, data, i) {
+        var axis = series.getBaseAxis();
+        var value = data.get(data.mapDimension(axis.dim), i);
+        return axis.type === 'category' ? axis.model.getCategories()[value] : value;
       }
 
       function isAxisTooltip() {
@@ -302,9 +315,16 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
       // Keyboard -----------------------------------------------------------
 
+      function getDirection(item) {
+        if (axisArg) return axisArg;
+        if (item.type === 'line') return 'horizontal';
+        if (item.type === 'bar') return item.horizontal ? 'vertical' : 'horizontal';
+        return 'both';
+      }
+
       // 1 for next, -1 for previous, 0 when the key does nothing here.
       function getStep(key, item) {
-        var dir = axisArg || (item.type !== 'bar' ? 'both' : item.horizontal ? 'vertical' : 'horizontal');
+        var dir = getDirection(item);
         if (dir !== 'vertical') {
           if (key === 'ArrowRight') return 1;
           if (key === 'ArrowLeft') return -1;
@@ -314,6 +334,33 @@ ro_e_data_targets_js <- function(axis = NULL) {
           if (key === 'ArrowDown') return -1;
         }
         return 0;
+      }
+
+      function isGrouped(item) {
+        return item.type === 'bar' || item.type === 'line';
+      }
+
+      // The other arrow pair goes to another group (series): 1, -1 or 0 as above.
+      function getGroupStep(key, item) {
+        var dir = getDirection(item);
+        if (!isGrouped(item) || dir === 'both') return 0;
+        var hasOther = items.some(function(d) {
+          return isGrouped(d) && d.seriesIndex !== item.seriesIndex;
+        });
+        if (!hasOther) return 0;
+        if (key === (dir === 'horizontal' ? 'ArrowDown' : 'ArrowRight')) return 1;
+        if (key === (dir === 'horizontal' ? 'ArrowUp' : 'ArrowLeft')) return -1;
+        return 0;
+      }
+
+      // The same category in the nearest group that has a value there.
+      function findInOtherGroup(item, step) {
+        for (var i = items.indexOf(item) + step; items[i]; i += step) {
+          var other = items[i];
+          if (isGrouped(other) && other.seriesIndex !== item.seriesIndex &&
+            other.category === item.category) return other;
+        }
+        return null;
       }
 
       function addTarget(item) {
@@ -331,8 +378,9 @@ ro_e_data_targets_js <- function(axis = NULL) {
         target.addEventListener('blur', hideTooltip);
         target.addEventListener('keydown', function(ev) {
           var step = getStep(ev.key, item);
-          if (step) {
-            var next = items[items.indexOf(item) + step];
+          var groupStep = getGroupStep(ev.key, item);
+          if (step || groupStep) {
+            var next = step ? items[items.indexOf(item) + step] : findInOtherGroup(item, groupStep);
             if (next) next.target.focus();
           } else if ((item.type === 'bar' || item.type === 'other') && (ev.key === 'Enter' || ev.key === ' ')) {
             showTooltip(item);
@@ -362,6 +410,7 @@ ro_e_data_targets_js <- function(axis = NULL) {
           item.seriesIndex = series.seriesIndex;
           item.dataIndex = dataIndex;
           item.horizontal = type === 'bar' && series.getBaseAxis().dim === 'y';
+          if (isGrouped(item)) item.category = getCategory(series, data, i);
 
           var params = series.getDataParams(i);
           var state = JSON.stringify([
