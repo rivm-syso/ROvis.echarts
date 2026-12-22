@@ -27,6 +27,8 @@
 #' * **Escape** hides the tooltip and removes focus, except on bars.
 #' * **Tooltip in view**: on a small screen or at high zoom, the tooltip stays
 #'   inside the visible part of the chart.
+#' * **Chart name**: screen readers announce the chart as a figure, named after
+#'   its title and subtitle.
 #' * **Title first**: screen readers announce the chart title before the axes
 #'   and data. Needs `renderer = "svg"` (the default).
 #' * **Axis label order**: screen readers announce axis labels in axis order
@@ -91,6 +93,7 @@ ro_e_standard <- function(
     ) |>
     ro_e_data_targets(axis = axis) |>
     ro_e_tooltip_in_view() |>
+    ro_e_accessible_name() |>
     ro_e_announce_title_first() |>
     ro_e_sort_axis_labels() |>
     ro_e_group_axis_labels() |>

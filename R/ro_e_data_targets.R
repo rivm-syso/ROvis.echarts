@@ -12,11 +12,13 @@
 #'   (up is next), all four on lines and dots. Series switched off in the legend are
 #'   skipped.
 #' - Focus on a bar shows a tooltip with the value of that bar. Focus on a line
-#'   point or dot shows the tooltip of the chart and a ring in its colour.
+#'   point or dot shows the tooltip of the chart. A line point also gets a ring in
+#'   its colour, because the line itself doesn't show where the point is.
 #' - A line through dots (e.g. a moving average) has no stops of its own when the
 #'   chart has a grouped tooltip: the text of each dot then includes the line.
 #' - Enter and Space show the tooltip of a bar again.
 #' - Escape on a line point or dot hides the tooltip and removes focus.
+#' - When focus leaves a bar or point, the axis line and highlight go too.
 #' - Any other chart type (e.g. a heatmap, boxplot or map) gets the same
 #'   navigation by default: one stop per item, all four arrow keys, and a tooltip
 #'   with the values of that item. Error bars only get stops when there is nothing
@@ -75,7 +77,7 @@ ro_e_data_targets_js <- function(axis = NULL) {
           '.ro-data-target { position: absolute; box-sizing: border-box; pointer-events: none; }' +
           '.ro-data-target:focus { outline: 2px solid #333333; outline-offset: 2px; }' +
           '.ro-data-target-point { border-radius: 50%; }' +
-          '.ro-data-target-point:focus { background: #ffffff; border: 2px solid var(--ro-target-color); }';
+          '.ro-data-target-ring:focus { background: #ffffff; border: 2px solid var(--ro-target-color); }';
         document.head.appendChild(style);
       }
 
@@ -257,6 +259,8 @@ ro_e_data_targets_js <- function(axis = NULL) {
 
       function hideTooltip() {
         chart.dispatchAction({ type: 'hideTip' });
+        // hideTip leaves the axis line and the highlighted points.
+        chart.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' });
       }
 
       function getTooltipEl() {
@@ -315,7 +319,8 @@ ro_e_data_targets_js <- function(axis = NULL) {
       function addTarget(item) {
         var target = document.createElement('div');
         var isPoint = item.type === 'line' || item.type === 'scatter';
-        target.className = 'ro-data-target' + (isPoint ? ' ro-data-target-point' : '');
+        target.className = 'ro-data-target' + (isPoint ? ' ro-data-target-point' : '') +
+          (item.type === 'line' ? ' ro-data-target-ring' : '');
         target.setAttribute('role', 'img');
         item.target = target;
 

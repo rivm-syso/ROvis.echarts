@@ -26,6 +26,7 @@ for charts without a title, or with \code{renderer = "canvas"} (no SVG).
 }
 \seealso{
 Other echarts4r:
+\code{\link[=ro_e_accessible_name]{ro_e_accessible_name()}},
 \code{\link[=ro_e_build_onrender_js]{ro_e_build_onrender_js()}},
 \code{\link[=ro_e_data_targets]{ro_e_data_targets()}},
 \code{\link[=ro_e_data_targets_js]{ro_e_data_targets_js()}},
