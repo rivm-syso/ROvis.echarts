@@ -46,6 +46,8 @@
 - The tooltip markers, legend icons, and emphasis border colors now use the chart's
   actual resolved colors, so they stay correct when the user overrides the palette
   with `e_color()` (#78).
+- A switched-off legend item has enough contrast: grey `#767676` text (4.5:1 on white),
+  a dashed border in the same grey, and a light grey block instead of a faded colour (#59).
 - The default tooltip no longer shows `0` for a series without a value at that point, such
   as the first days of a 7-day average on a time axis. That series is left out (#87).
 
