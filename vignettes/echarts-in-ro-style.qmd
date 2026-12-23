@@ -1,24 +1,38 @@
 ---
-title: "ECharts in RO style"
+title: "Getting started with ROvis.echarts"
 format:
   html:
-    tabset: TRUE
+    toc: true
 vignette: >
-  %\VignetteIndexEntry{ECharts in RO style}
+  %\VignetteIndexEntry{Getting started with ROvis.echarts}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.width = 8, fig.height = 5)
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5
+)
 ```
 
-This vignette covers the `echarts4r` functions in `ROvis`: `ro_e_standard()` and `ro_e_theme()`. They let you build interactive charts that follow the Rijksoverheid (RO) visual style. `ro_e_standard()` is the recommended one: it applies the theme and adds all accessibility features. `ro_e_theme()` is the styling only. If you are new to `echarts4r`, we recommend checking out the [echarts4r documentation](https://echarts4r.john-coene.com/) first.
+```{=html}
+<style>
+/* Space between a chart and the text below it */
+.echarts4r.html-widget { margin-bottom: 2rem; }
+</style>
+```
+
+ROvis.echarts has two functions: `ro_e_standard()` and `ro_e_theme()`. They let you build interactive charts that follow the Rijksoverheid (RO) visual style. `ro_e_standard()` is the recommended one: it applies the theme and adds all accessibility features. `ro_e_theme()` is the styling only. If you are new to `echarts4r`, we recommend checking out the [echarts4r documentation](https://echarts4r.john-coene.com/) first.
+
+Looking for a specific chart? [Accessible charts](accessible-charts.html) shows eight charts, with code, when to use them, and how they work with a keyboard and a screen reader.
 
 ::: {.callout-note}
 ## Important
 
-In this vignette, the examples specifically follow the style guidelines of the National Institue for Public Health and the Envrionment (RIVM).
+In this vignette, the examples specifically follow the style guidelines of the National Institute for Public Health and the Environment (RIVM).
 :::
 
 ## Setup
@@ -28,7 +42,6 @@ Load the packages we need:
 ```{r packages, eval=TRUE, message=FALSE}
 library(echarts4r)
 library(dplyr)
-# library(ROvis)
 library(ROvis.echarts)
 library(ROvis.utils)
 ```
@@ -36,79 +49,20 @@ library(ROvis.utils)
 We use a small synthetic dataset throughout this vignette so you can run everything standalone:
 
 ```{r data}
-sex_levels <- c("Women", "Men", "Total")
-
 # Reported cases per age group and sex
 dat_cases <- data.frame(
-  agegroup = rep(c("0-19", "20-39", "40-59", "60-79", "80+"), times = 3),
-  sex = factor(rep(sex_levels, each = 5), levels = sex_levels),
+  agegroup = rep(c("0-19", "20-39", "40-59", "60-79", "80+"), times = 2),
+  sex = factor(rep(c("Men", "Women"), each = 5), levels = c("Men", "Women")),
   n = c(
-    12000,
-    48000,
-    61000,
-    43000,
-    18000,
-    10000,
-    45000,
-    58000,
-    39000,
-    14000,
-    22000,
-    93000,
-    119000,
-    82000,
-    32000
-  )
-)
-
-# Reported cases per week (three series)
-dat_weekly <- data.frame(
-  week = factor(rep(1:12, times = 3), levels = 1:12),
-  sex = factor(rep(sex_levels, each = 12), levels = sex_levels),
-  n = c(
-    800,
-    950,
-    1100,
-    1400,
-    1600,
-    1550,
-    1300,
-    1100,
-    900,
-    750,
-    600,
-    500,
-    700,
-    880,
-    1020,
-    1300,
-    1480,
-    1420,
-    1180,
-    990,
-    820,
-    680,
-    540,
-    440,
-    1500,
-    1830,
-    2120,
-    2700,
-    3080,
-    2970,
-    2480,
-    2090,
-    1720,
-    1430,
-    1140,
-    940
+    c(10000, 45000, 58000, 39000, 14000),
+    c(12000, 48000, 61000, 43000, 18000)
   )
 )
 ```
 
 ## Apply the RO style
 
-`ro_e_standard()` applies the RO visual style to any `echarts4r` chart and adds all accessibility features (see [Accessibility features](#accessibility-features)). It slots into an `echarts4r` pipeline the same way `ro_gg_theme()` does in `ggplot2`. Add it at the end, after all your chart layers:
+`ro_e_standard()` applies the RO visual style to any `echarts4r` chart and adds all accessibility features (see [Accessibility features](#accessibility-features)). It slots into an `echarts4r` pipeline the same way `ro_gg_theme()` from `ROvis.ggplot2` slots into a `ggplot2` chart. Add it at the end, after all your chart layers:
 
 ```{r basic-bar}
 dat_cases |>
@@ -122,182 +76,15 @@ dat_cases |>
   ro_e_standard()
 ```
 
-## Chart types
+For other charts, such as grouped columns, stacked bars and trendlines, see [Accessible charts](accessible-charts.html).
 
-### Column chart (grouped)
+## Your own axis labels and tooltip
 
-For grouped charts, group the data with `dplyr::group_by()` before piping into `e_charts()`:
+`ro_e_standard()` shows the numbers on a value axis in Dutch format (`1.000`) and dates in the tooltip as `dd-mm-yyyy`. If you give an axis or the tooltip your own `formatter`, `ro_e_standard()` keeps it.
 
-```{r grouped-bar}
-dat_cases |>
-  group_by(sex) |>
-  e_charts(agegroup) |>
-  e_bar(n) |>
-  e_title("Cases by age group and sex") |>
-  e_x_axis(name = "Age class") |>
-  e_y_axis(name = "Value") |>
-  e_tooltip(trigger = "axis") |>
-  ro_e_standard(palette = "gender_con")
-```
+The axis formatter only changes the axis labels, not the tooltip. If you show percentages on the axis, give the tooltip a `formatter` too. Screen readers read out the text of the tooltip.
 
-### Horizontal bar chart
-
-Use `e_flip_coords()` to turn a column chart into a horizontal bar chart:
-
-```{r horizontal-bar}
-dat_cases |>
-  filter(sex == "Women") |>
-  e_charts(agegroup) |>
-  e_bar(n, name = "Women") |>
-  e_flip_coords() |>
-  e_title("Cases by age group", "Women only") |>
-  e_x_axis(name = "Value") |>
-  e_y_axis(name = "Age class") |>
-  e_tooltip(trigger = "axis") |>
-  ro_e_standard()
-```
-
-### Line chart
-
-```{r line}
-dat_weekly |>
-  group_by(sex) |>
-  e_charts(week) |>
-  e_line(n) |>
-  e_title("Weekly cases by sex") |>
-  e_x_axis(name = "Week") |>
-  e_y_axis(name = "Value") |>
-  e_tooltip(trigger = "axis") |>
-  ro_e_standard(palette = "gender_con")
-```
-
-A note on x-axis variable types: if your x-axis variable is numeric (like a year or week number), `echarts4r` treats it as a value axis. The RO theme shows grid lines on all value axes, so you will end up with vertical grid lines as well as horizontal ones. To avoid this, make the x-axis variable a factor with explicit levels. That way `echarts4r` uses a category axis, which has no grid lines, while the order of the values stays correct. For example, we achieved this by:
-
-```r
-# Turns week into a category axis without changing the order
-week = factor(rep(1:12, times = 3), levels = 1:12)
-```
-
-For convenience, there will also be a warning displayed when you try to do so:
-
-```{r numeric-axis}
-data_multi <- data.frame(
-  year = c(2020, 2021, 2022, 2023, 2024),
-  women = c(120, 145, 160, 175, 190),
-  men = c(95, 110, 125, 140, 150)
-)
-
-data_multi |>
-  e_charts(year) |>
-  e_bar(women, name = "Women") |>
-  e_bar(men, name = "Men") |>
-  ro_e_standard(palette = "gender_con")
-```
-
-### Line chart over time
-
-When the x-axis variable is a `Date`, `echarts4r` uses a time axis. The tooltip then shows the date in Dutch format (`dd-mm-yyyy`).
-
-Give the axis labels your own `formatter` to show month names. `ro_e_standard()` keeps a formatter you set yourself. `minInterval` puts one label on each month, so no label is repeated:
-
-```{r line-date}
-dat_dates <- data.frame(
-  date = seq(as.Date("2024-01-01"), by = "week", length.out = 26),
-  n = round(1000 + 600 * sin(seq(0, 2 * pi, length.out = 26)))
-)
-
-dat_dates |>
-  e_charts(date) |>
-  e_line(n, name = "Cases") |>
-  e_title("Weekly cases over time") |>
-  e_x_axis(
-    name = "Date",
-    minInterval = 30 * 24 * 3600 * 1000, # one month in milliseconds
-    formatter = htmlwidgets::JS(
-      'function (value) {
-    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    var d = new Date(value);
-    return months[d.getMonth()] + " " + d.getFullYear();
-  }'
-    )
-  ) |>
-  e_y_axis(name = "Value") |>
-  e_tooltip(trigger = "axis") |>
-  ro_e_standard()
-```
-
-### Your own axis labels
-
-`ro_e_standard()` shows the numbers on a value axis in Dutch format (`1.000`). If you give an axis your own `formatter`, on the x- or y-axis, `ro_e_standard()` keeps it. For example, a percentage axis.
-
-The axis formatter only changes the axis labels, not the tooltip. Without a tooltip formatter of your own, the tooltip would show the raw share (`Women: 0,446`). So give the tooltip a `formatter` too. `ro_e_standard()` keeps that one as well:
-
-```{r percentage-axis}
-dat_cases |>
-  filter(sex != "Total") |>
-  group_by(agegroup) |>
-  mutate(share = n / sum(n)) |>
-  group_by(sex) |>
-  e_charts(agegroup) |>
-  e_bar(share, stack = "total") |>
-  e_title("Share of cases by sex", "Per age group") |>
-  e_x_axis(name = "Age class") |>
-  e_y_axis(
-    name = "Share",
-    min = 0,
-    max = 1,
-    formatter = htmlwidgets::JS(
-      "function (value) { return (value * 100).toFixed(0) + '%'; }"
-    )
-  ) |>
-  e_tooltip(
-    trigger = "axis",
-    formatter = htmlwidgets::JS(
-      "function (params) {
-    var out = params[0].name;
-    params.forEach(function (p) {
-      var pct = (p.value[1] * 100).toFixed(1).replace('.', ',') + '%';
-      out += '<br>' + p.marker + p.seriesName + ': <b>' + pct + '</b>';
-    });
-    return out;
-  }"
-    )
-  ) |>
-  ro_e_standard(palette = "gender_con")
-```
-
-### Grouped trendline
-
-```{r grouped-trendline}
-tab_cases_week_by_prov <- expand.grid(
-  week = seq(as.Date("2022-04-01"), by = "week", length.out = 20),
-  Province = c("Flevoland", "Groningen", "Noord-Brabant", "Utrecht", "Zeeland")
-) |>
-  mutate(n = sample(10:1000, n(), replace = TRUE))
-
-tab_cases_week_by_prov |>
-  group_by(Province) |>
-  e_charts(x = week) |>
-  e_line(n) |>
-  e_axis_labels(y = "Number of cases") |>
-  e_x_axis(
-    name = "Date",
-    formatter = htmlwidgets::JS(
-      'function (value) {
-    var monthShortNames = ["Jan","Feb","Mar","Apr","May","Jun",
-                           "Jul","Aug","Sep","Oct","Nov","Dec"];
-    var d = new Date(value);
-    return monthShortNames[d.getMonth()] + "  " + d.getFullYear();
-  }'
-    )
-  ) |>
-  e_y_axis(name = "Value") |>
-  e_title("Cases per week for 5 Dutch provinces") |>
-  e_legend() |>
-  e_tooltip(trigger = "item") |>
-  ro_e_standard()
-```
+There are two examples in [Accessible charts](accessible-charts.html): [percentages](accessible-charts.html#proportional-stacked-bar-graph) and [month names](accessible-charts.html#grouped-trendline).
 
 ## Aspect ratio
 
@@ -387,7 +174,7 @@ A chart has categories and series:
 * A **category** is a position on the axis. It comes from the column in `e_charts()`.
 * A **series** is a set of values that belong together, with one name in the legend. It comes from `group_by()` (one series per group), or from each `e_bar()` or `e_line()` you add.
 
-In the chart above, the age groups are the categories, because of `e_charts(agegroup)`. Women, men and total are the series, because of `group_by(sex)`. Each series has its own color, and that color is the same in every age group.
+In the chart above, the age groups are the categories, because of `e_charts(agegroup)`. Men and women are the series, because of `group_by(sex)`. Each series has its own color, and that color is the same in every age group.
 
 By default, **each series gets one color**. A chart with one `e_bar()` and no `group_by()` has only one series, so all its bars have the same color. In the next chart, men and women are the categories on the axis, and the number of cases is the only series. Add `colorBy = "data"` to give **each category its own color** instead:
 
@@ -411,69 +198,30 @@ The colors follow the order of the categories. The first color of `"gender_con"`
 
 ## Accessibility features
 
-Interactive charts need to be accessible to keyboard-only users. `ro_e_standard()` applies `ro_e_theme()` and adds keyboard and screen reader support on top:
+Charts should be accessible by default, and `ro_e_standard()` helps you do that. It makes your chart usable for people who work with a keyboard only, use a screen reader (a program that reads the screen out loud) or zoom in. New to this? Read [Accessibility in short](accessible-charts.html#accessibility-in-short) first. It also explains how to test a chart yourself.
 
-* **Tab** goes to the first bar or point, and the next **Tab** to the legend. Screen readers read out the category, series and value of the bar or point that has focus, and its tooltip shows.
-* **Arrow keys** move to the next or previous bar or point, one series after the other: left/right on line and column charts, up/down on horizontal bar charts. You can also set them explicitly with `axis`. The other two arrow keys go to the same category in the previous or next series. Series switched off in the legend are skipped.
-  Other chart types, such as a heatmap or map, work the same way with all four arrow keys.
-* **Escape** hides the tooltip and removes focus, except on bars.
-* **Legend**: **Enter** or **Space** toggles an item. Screen readers announce each legend item as a button with its on/off state. The legend is part of `ro_e_theme()`, so this also works with the theme alone. A chart with one series has no legend. With more series, turn it off with `e_legend(show = FALSE)`.
-* **Screen readers** announce the chart title first, before the axes and data, and read the axis labels in axis order (left to right, bottom to top). This needs `renderer = "svg"`, the default.
+These features work the same for every chart:
 
-Try it on the line chart: Tab to the first point and use the arrow keys, or Tab again to go to the legend. `ro_e_standard()` takes the same styling arguments as `ro_e_theme()`, plus `axis`:
+* **Keyboard**: **Tab** goes to the first bar or point, and the next **Tab** to the legend. The **arrow keys** go to the other bars and points. [Accessible charts](accessible-charts.html) describes the arrow keys per chart. You can also choose them yourself with `axis`.
+* **Tooltip**: the selected bar or point shows its tooltip, and a screen reader reads out the same text. **Escape** closes the tooltip and leaves the chart, except on bars.
+* **Legend**: **Enter** or **Space** switches an item on or off. A screen reader tells you whether it is on or off, and an item that is off gets a dashed border. A chart with one series has no legend. With more series, turn it off with `e_legend(show = FALSE)`.
+* **Title**: a screen reader uses the title and subtitle as the name of the chart, so always add them with `e_title()`.
+* **Reading order**: a screen reader reads the title first, then the y-axis, the x-axis and the data. This needs `renderer = "svg"`, the default.
+* **Zoom**: when you zoom in or use a small screen, the tooltip stays in view. See also [Small screens and zoom](#small-screens-and-zoom).
+* **Shiny**: by default, Shiny makes a screen reader read out every change in a chart, also when you only move the mouse. `ro_e_standard()` turns that off.
+
+Try it on the next chart: press Tab to go to the first column and use the arrow keys, or press Tab again to go to the legend.
 
 ```{r keyboard-nav}
-dat_weekly |>
+dat_cases |>
   group_by(sex) |>
-  e_charts(week) |>
-  e_line(n) |>
-  e_title(
-    "Weekly cases by sex",
-    "Use arrow keys to navigate, Tab + Enter/Space to toggle series"
-  ) |>
-  e_x_axis(name = "Week") |>
+  e_charts(agegroup) |>
+  e_bar(n) |>
+  e_title("Cases by age group and sex") |>
+  e_x_axis(name = "Age class") |>
   e_y_axis(name = "Value") |>
   e_tooltip(trigger = "axis") |>
   ro_e_standard(palette = "gender_con")
-```
-
-You can also extend this further. For example, in the case of Dutch provinces: 
-
-```{r keyboard-nav-2}
-tab_cases_week_by_prov |>
-  group_by(Province) |>
-  e_charts(x = week) |>
-  e_line(n) |>
-  e_axis_labels(y = "Number of cases", x = "Date") |>
-  e_x_axis(
-    formatter = htmlwidgets::JS(
-      'function (value) {
-    var monthShortNames = ["Jan","Feb","Mar","Apr","May","Jun",
-                           "Jul","Aug","Sep","Oct","Nov","Dec"];
-    var d = new Date(value);
-    return monthShortNames[d.getMonth()] + "  " + d.getFullYear();
-  }'
-    )
-  ) |>
-  e_title("COVID-19 cases per week for 5 Dutch provinces") |>
-  e_legend() |>
-  e_tooltip(trigger = "item") |>
-  ro_e_standard(axis = "both")
-```
-
-For a horizontal bar chart, `ro_e_standard()` auto-detects the vertical orientation and binds the up/down arrow keys instead:
-
-```{r keyboard-nav-horizontal}
-dat_cases |>
-  filter(sex == "Women") |>
-  e_charts(agegroup) |>
-  e_bar(n, name = "Women") |>
-  e_flip_coords() |>
-  e_title("Cases by age group", "Use up/down arrow keys to navigate") |>
-  e_y_axis(name = "Age class") |>
-  e_x_axis(name = "Value") |>
-  e_tooltip(trigger = "axis") |>
-  ro_e_standard()
 ```
 
 ## Styling only
