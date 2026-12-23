@@ -50,6 +50,8 @@
   a dashed border in the same grey, and a light grey block instead of a faded colour (#59).
 - The default tooltip no longer shows `0` for a series without a value at that point, such
   as the first days of a 7-day average on a time axis. That series is left out (#87).
+- `ro_e_standard()` shows the data again when you switch all legend items off and then on. Charts
+  with an axis title stayed empty (#94).
 
 # ROvis.echarts 0.1.0
 
