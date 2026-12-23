@@ -4,3 +4,9 @@ template:
 # Released versions build the site root, development versions (.9000) build /dev/
 development:
   mode: auto
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - echarts-in-ro-style
+      - accessible-charts

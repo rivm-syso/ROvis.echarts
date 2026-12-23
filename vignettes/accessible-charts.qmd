@@ -1,0 +1,362 @@
+---
+title: "Accessible charts"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+vignette: >
+  %\VignetteIndexEntry{Accessible charts}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5
+)
+```
+
+```{=html}
+<style>
+/* Space between a chart and the text below it */
+.echarts4r.html-widget { margin-bottom: 2rem; }
+</style>
+```
+
+This vignette shows eight charts that everyone can use, also people who don't use a mouse or can't see the screen. For each chart you can read when to use it, how to make it, and how it works for these readers.
+
+| Chart | Use it to |
+|---|---|
+| [Bar graph](#bar-graph) | compare a few categories |
+| [Bar chart](#bar-chart) | compare groups, with long axis labels |
+| [Proportional stacked bar graph](#proportional-stacked-bar-graph) | compare shares |
+| [Stacked bar graph](#stacked-bar-graph) | show a total and its parts |
+| [Column chart](#column-chart) | compare groups per category |
+| [Grouped trendline](#grouped-trendline) | compare groups over time |
+| [Trendline](#trendline) | show the trend in daily numbers |
+| [Line chart](#line-chart) | show how values change over ordered categories |
+
+You don't need to know anything about accessibility to make these charts: `ro_e_standard()` adds it for you. The next section explains the basics, so you know what it does and how to check it. New to ROvis.echarts? Start with [Getting started with ROvis.echarts](echarts-in-ro-style.html).
+
+## Accessibility in short
+
+Accessibility is not optional. If a chart only works with a mouse, or only for people who can see it well, some readers miss the information in it. That is why every chart should be accessible by default, not only when someone asks for it. ROvis helps you do that: with `ro_e_standard()`, accessibility is part of the chart from the start.
+
+An accessible chart is a chart that everyone can use. People read charts in different ways:
+
+* **With a keyboard only.** Some people can't use a mouse, for example because of a tremor or a painful arm. They use the keyboard, or a device that works like one, such as a switch or a mouth stick.
+* **With a screen reader.** People who are blind or have low vision can use a program that reads the screen out loud, or sends the text to a braille display.
+* **Zoomed in.** People with low vision often make the page much larger.
+* **Without seeing all colors.** For people who are color blind, some colors look the same.
+
+It is also the law: Dutch government websites and apps have to be accessible. The rules come from an international standard, the [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/).
+
+### Words you will come across
+
+* **Focus**: the place on the page where the keyboard is. The Tab key moves the focus to the next link, button or chart. In this vignette, the *selected* bar or point is the one that has the focus.
+* **Outline**: the line around the element that has the focus. Without it, you can't see where you are, just like a mouse without a pointer.
+* **Screen reader**: a program that reads out what is on the screen. Windows has Narrator, and many people install NVDA (free) or JAWS. On a Mac, iPhone or iPad it's VoiceOver, on Android it's TalkBack.
+* **Tooltip**: the small box with the values of a bar or point.
+
+### Using a chart with the keyboard
+
+| Key | What it does |
+|---|---|
+| Tab | goes to the chart, then to the legend, then to the rest of the page |
+| Shift + Tab | goes back |
+| Arrow keys | go to another bar or point |
+| Enter or Space | switches a legend item on or off |
+| Escape | closes the tooltip and leaves the chart (lines and dots only) |
+
+### Test it yourself
+
+You can check a chart in a few minutes:
+
+1. **Put your mouse aside.** Press Tab until you are in the chart, and use the arrow keys. Can you reach every value? Can you always see where you are?
+2. **Go to the legend** with Tab. Switch an item off and on again with Enter.
+3. **Zoom in to 200%** with Ctrl and + (on a Mac: Cmd and +). Can you still read all the text?
+4. **Turn on a screen reader** and go through the chart again. Do you hear the title, and the name and value of each bar or point?
+    * Mac: press Cmd + F5 to turn VoiceOver on or off. On some Macs you also need the Fn key.
+    * Windows: press Ctrl + Windows + Enter to turn Narrator on or off, or install [NVDA](https://www.nvaccess.org/download/).
+    * Do the arrow keys read out the page instead of moving through the chart? In NVDA, press Insert + Space first.
+
+A screen reader takes some getting used to. Listening to one of the charts below is a good way to start.
+
+`ro_e_standard()` can't do everything for you. Always give your chart a clear title and axis names, because they are read out too. Describe the main message in the text next to the chart.
+
+## Setup
+
+```{r packages, message=FALSE}
+library(echarts4r)
+library(dplyr)
+library(ROvis.echarts)
+```
+
+All examples use made-up data:
+
+```{r data}
+ages <- c("0-19", "20-39", "40-59", "60-79", "80+")
+
+# Cases per age group and sex
+cases_age <- data.frame(
+  age = rep(ages, times = 2),
+  sex = factor(rep(c("Men", "Women"), each = 5), levels = c("Men", "Women")),
+  n = c(
+    c(10000, 45000, 58000, 39000, 14000),
+    c(12000, 48000, 61000, 43000, 18000)
+  )
+)
+
+# Cases per week and province
+cases_province <- expand.grid(
+  week = seq(as.Date("2024-01-01"), by = "week", length.out = 20),
+  province = c("Flevoland", "Groningen", "Utrecht")
+) |>
+  mutate(
+    n = round(
+      500 +
+        150 * as.integer(province) +
+        300 * sin(as.numeric(week) / 20 + as.integer(province))
+    )
+  )
+
+# Cases per day, with the average of the last 7 days
+cases_day <- data.frame(
+  date = seq(as.Date("2024-01-01"), by = "day", length.out = 42),
+  n = round(200 + 80 * sin(1:42 / 8) + rep(c(30, 20, 10, 0, -10, -40, -50), 6))
+)
+cases_day$average <- round(
+  as.numeric(stats::filter(cases_day$n, rep(1 / 7, 7), sides = 1))
+)
+```
+
+## Bar graph
+
+**When to use it:** to compare a few categories, such as the number of cases for men and women.
+
+`colorBy = "data"` gives each category its own color. The axis labels show which bar is which, so the chart has no legend.
+
+```{r bar-graph}
+cases_age |>
+  group_by(sex) |>
+  summarise(n = sum(n)) |>
+  e_charts(sex) |>
+  e_bar(n, name = "Cases", colorBy = "data") |>
+  e_title("Cases by sex") |>
+  e_x_axis(name = "Sex") |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(palette = "gender_con")
+```
+
+**How it works for everyone**
+
+* **Keyboard:** Press Tab to go to the first bar. The left and right arrow keys go to the other bars.
+* **Screen reader:** you hear, for example: "Sex: Men, Cases: 166.000".
+* **Good to know:** The selected bar gets an outline and shows its tooltip. The name of each bar is on the axis, so you don't need the colors to understand the chart.
+
+## Bar chart
+
+**When to use it:** to compare groups when the axis labels are long. In a [column chart](#column-chart), long labels don't fit next to each other, and some of them are left out. Here the labels are on the left of the bars, so they all fit.
+
+`e_flip_coords()` turns the columns into horizontal bars:
+
+```{r bar-chart}
+cases_age |>
+  group_by(sex) |>
+  e_charts(age) |>
+  e_bar(n) |>
+  e_flip_coords() |>
+  e_title("Cases by age group and sex") |>
+  e_x_axis(name = "Cases") |>
+  e_y_axis(name = "Age group") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(palette = "gender_con")
+```
+
+**How it works for everyone**
+
+* **Keyboard:** Press Tab to go to the first bar, at the bottom. The up and down arrow keys go through the bars of one group, and then on to the next group. The left and right arrow keys switch between the groups: from men aged 20-39 to women aged 20-39.
+* **Screen reader:** you hear, for example: "Age group: 20-39, Men: 45.000".
+* **Good to know:** The arrow keys follow the direction of the bars. With the keyboard, the tooltip shows only the selected bar, so it's clear which value belongs to it.
+
+## Proportional stacked bar graph
+
+**When to use it:** to compare shares, such as the share of men and women per age group. Every bar adds up to 100%, so you can't see how many cases there are.
+
+Calculate the shares first, and stack the bars with `stack`. The axis and the tooltip each need their own `formatter` to show percentages. `ro_e_standard()` keeps both:
+
+```{r proportional-stacked}
+cases_age |>
+  group_by(age) |>
+  mutate(share = n / sum(n)) |>
+  group_by(sex) |>
+  e_charts(age) |>
+  e_bar(share, stack = "total") |>
+  e_flip_coords() |>
+  e_title("Share of cases by sex", "Per age group") |>
+  e_x_axis(
+    name = "Share",
+    min = 0,
+    max = 1,
+    formatter = htmlwidgets::JS(
+      "function (value) { return Math.round(value * 100) + '%'; }"
+    )
+  ) |>
+  e_y_axis(name = "Age group") |>
+  e_tooltip(
+    trigger = "axis",
+    formatter = htmlwidgets::JS(
+      "function (params) {
+        var out = params[0].name;
+        params.forEach(function (p) {
+          var share = (p.value[0] * 100).toFixed(1).replace('.', ',') + '%';
+          out += '<br>' + p.marker + p.seriesName + ': <b>' + share + '</b>';
+        });
+        return out;
+      }"
+    )
+  ) |>
+  ro_e_standard(palette = "gender_con")
+```
+
+**How it works for everyone**
+
+* **Keyboard:** This works like the [bar chart](#bar-chart). Up and down go to the next or previous age group, left and right switch between men and women.
+* **Screen reader:** you hear, for example: "20-39, Men: 48,4%".
+* **Good to know:** The screen reader reads out the text of the tooltip. That is why the tooltip needs a `formatter` here: without it, you would hear a number like 0,484 instead of 48,4%.
+
+## Stacked bar graph
+
+**When to use it:** to show a total and what it consists of. The total and the bottom part are easy to compare between bars, the other parts are harder. If those matter most, use a [column chart](#column-chart).
+
+```{r stacked}
+cases_age |>
+  group_by(sex) |>
+  e_charts(age) |>
+  e_bar(n, stack = "total") |>
+  e_title("Cases by age group and sex") |>
+  e_x_axis(name = "Age group") |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(palette = "gender_con")
+```
+
+**How it works for everyone**
+
+* **Keyboard:** Press Tab to go to the first bar. The left and right arrow keys go through one group, such as men, and then on to the next group. The up and down arrow keys switch between the parts of the same bar.
+* **Screen reader:** you hear, for example: "Age group: 20-39, Men: 45.000".
+* **Good to know:** You can select each part of a bar, and the outline shows which part you are on. The total of a bar is not read out. If the totals are important, mention them in your text.
+
+## Column chart
+
+**When to use it:** to compare two or three groups within each category. With more groups the columns become narrow and hard to compare.
+
+`group_by()` makes one series per group:
+
+```{r column-chart}
+cases_age |>
+  group_by(sex) |>
+  e_charts(age) |>
+  e_bar(n) |>
+  e_title("Cases by age group and sex") |>
+  e_x_axis(name = "Age group") |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(palette = "gender_con")
+```
+
+**How it works for everyone**
+
+* **Keyboard:** Press Tab to go to the first column. The left and right arrow keys go through the columns of one group, and then on to the next group. The up and down arrow keys switch between the groups: from men aged 20-39 to women aged 20-39.
+* **Screen reader:** you hear, for example: "Age group: 20-39, Men: 45.000".
+* **Good to know:** With a mouse, the tooltip shows men and women together. With the keyboard, it shows only the selected column, so you hear one value at a time.
+
+## Grouped trendline
+
+**When to use it:** to compare how a number changes over time for a few groups, such as provinces. With many lines the chart becomes hard to read.
+
+When the x-axis variable is a `Date`, you get a time axis. Give the labels a `formatter` to show month names. `minInterval` makes sure no month is shown twice:
+
+```{r grouped-trendline}
+month_labels <- htmlwidgets::JS(
+  "function (value) {
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var d = new Date(value);
+    return months[d.getMonth()] + ' ' + d.getFullYear();
+  }"
+)
+one_month <- 30 * 24 * 3600 * 1000 # in milliseconds
+
+cases_province |>
+  group_by(province) |>
+  e_charts(week) |>
+  e_line(n) |>
+  e_title("Cases per week in three provinces") |>
+  e_x_axis(name = "Week", minInterval = one_month, formatter = month_labels) |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard()
+```
+
+**How it works for everyone**
+
+* **Keyboard:** Press Tab to go to the first point of the first line. The left and right arrow keys follow the line, and then go on to the next line. The up and down arrow keys go to the same week on another line. Escape leaves the chart.
+* **Screen reader:** you hear, for example: "Week: 08-01-2024, Flevoland: 909".
+* **Good to know:** A line doesn't show its separate points, so the selected point gets a ring in the color of the line. Lines that are switched off in the legend are skipped. That way you can listen to one province at a time.
+
+## Trendline
+
+**When to use it:** to show the trend in numbers that go up and down a lot, such as cases per day. The dots are the daily numbers, the line is the average of the last 7 days.
+
+```{r trendline}
+cases_day |>
+  e_charts(date) |>
+  e_scatter(n, name = "Cases per day") |>
+  e_line(average, name = "7-day average", symbol = "none") |>
+  e_title("Cases per day", "With the average of the last 7 days") |>
+  e_x_axis(name = "Date", minInterval = one_month, formatter = month_labels) |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard()
+```
+
+**How it works for everyone**
+
+* **Keyboard:** Press Tab to go to the first dot. The right and up arrow keys go to the next day, left and down to the previous day. Escape leaves the chart.
+* **Screen reader:** you hear, for example: "Date: 10-01-2024, Cases per day: 286, 7-day average: 254".
+* **Good to know:** Each dot also gives the 7-day average, so you don't have to go through the line separately. This needs `e_tooltip(trigger = "axis")`. The first six days have no average yet, so there you only hear the number of cases.
+
+## Line chart
+
+**When to use it:** to show how values change over ordered categories, such as age groups or week numbers. For dates, see the [grouped trendline](#grouped-trendline).
+
+`symbol = "none"` draws the lines without points:
+
+```{r line-chart}
+cases_age |>
+  group_by(sex) |>
+  e_charts(age) |>
+  e_line(n, symbol = "none") |>
+  e_title("Cases by age group and sex") |>
+  e_x_axis(name = "Age group") |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard(palette = "gender_con")
+```
+
+**How it works for everyone**
+
+* **Keyboard:** This works like the [grouped trendline](#grouped-trendline). Left and right follow the line, up and down switch between the lines, and Escape leaves the chart.
+* **Screen reader:** you hear, for example: "Age group: 20-39, Men: 45.000".
+* **Good to know:** You can select every value, even though the line has no visible points. A ring shows where you are.
+
+::: {.callout-tip}
+## Numbers on the x-axis
+
+A numeric x-axis variable, such as a year or week number, gets a value axis with vertical grid lines. `ro_e_standard()` warns you about this. Turn the variable into a factor to avoid it: `week = factor(week, levels = 1:12)`.
+:::
