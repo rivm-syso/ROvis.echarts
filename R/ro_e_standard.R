@@ -91,6 +91,7 @@ ro_e_standard <- function(
     ) |>
     ro_e_data_targets(axis = axis) |>
     ro_e_tooltip_in_view() |>
+    ro_e_restore_svg_order() |>
     ro_e_announce_title_first() |>
     ro_e_sort_axis_labels() |>
     ro_e_group_axis_labels() |>
