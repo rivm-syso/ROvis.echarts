@@ -29,11 +29,13 @@ after the other: left/right on vertical bars, up/down on horizontal bars
 (up is next), all four on lines and dots. Series switched off in the legend are
 skipped.
 \item Focus on a bar shows a tooltip with the value of that bar. Focus on a line
-point or dot shows the tooltip of the chart and a ring in its colour.
+point or dot shows the tooltip of the chart. A line point also gets a ring in
+its colour, because the line itself doesn't show where the point is.
 \item A line through dots (e.g. a moving average) has no stops of its own when the
 chart has a grouped tooltip: the text of each dot then includes the line.
 \item Enter and Space show the tooltip of a bar again.
 \item Escape on a line point or dot hides the tooltip and removes focus.
+\item When focus leaves a bar or point, the axis line and highlight go too.
 \item Any other chart type (e.g. a heatmap, boxplot or map) gets the same
 navigation by default: one stop per item, all four arrow keys, and a tooltip
 with the values of that item. Error bars only get stops when there is nothing
@@ -43,6 +45,7 @@ else in the chart.
 }
 \seealso{
 Other echarts4r:
+\code{\link[=ro_e_accessible_name]{ro_e_accessible_name()}},
 \code{\link[=ro_e_announce_title_first]{ro_e_announce_title_first()}},
 \code{\link[=ro_e_build_onrender_js]{ro_e_build_onrender_js()}},
 \code{\link[=ro_e_data_targets_js]{ro_e_data_targets_js()}},

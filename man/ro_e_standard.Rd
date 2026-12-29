@@ -78,6 +78,8 @@ four arrow keys.
 \item \strong{Escape} hides the tooltip and removes focus, except on bars.
 \item \strong{Tooltip in view}: on a small screen or at high zoom, the tooltip stays
 inside the visible part of the chart.
+\item \strong{Chart name}: screen readers announce the chart as a figure, named after
+its title and subtitle.
 \item \strong{Title first}: screen readers announce the chart title before the axes
 and data. Needs \code{renderer = "svg"} (the default).
 \item \strong{Axis label order}: screen readers announce axis labels in axis order
@@ -113,6 +115,7 @@ data.frame(
 }
 
 Other echarts4r:
+\code{\link[=ro_e_accessible_name]{ro_e_accessible_name()}},
 \code{\link[=ro_e_announce_title_first]{ro_e_announce_title_first()}},
 \code{\link[=ro_e_build_onrender_js]{ro_e_build_onrender_js()}},
 \code{\link[=ro_e_data_targets]{ro_e_data_targets()}},

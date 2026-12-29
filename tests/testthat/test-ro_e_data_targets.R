@@ -49,3 +49,22 @@ test_that("ro_e_data_targets has a default for other chart types", {
   expect_match(js, "getItemGraphicEl", fixed = TRUE)
   expect_match(js, "known ? type : 'other'", fixed = TRUE)
 })
+
+test_that("ro_e_data_targets only draws the ring on line points", {
+  js <- ro_e_data_targets_js()
+
+  expect_match(
+    js,
+    "item.type === 'line' ? ' ro-data-target-ring' : ''",
+    fixed = TRUE
+  )
+  expect_match(js, ".ro-data-target-ring:focus { background", fixed = TRUE)
+})
+
+test_that("ro_e_data_targets clears the axis line and highlight on blur", {
+  expect_match(
+    ro_e_data_targets_js(),
+    "{ type: 'updateAxisPointer', currTrigger: 'leave' }",
+    fixed = TRUE
+  )
+})

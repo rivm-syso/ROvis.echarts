@@ -4,6 +4,8 @@
 
 - `ro_e_standard()` removes Shiny's `aria-live` from the chart element, so screen readers no
   longer read out every tooltip and redraw (#56).
+- `ro_e_standard()` gives the chart an accessible name: screen readers announce it as a figure,
+  named after its title and subtitle (#34).
 - The `ro_e_theme()` legend is announced as a group named "Legenda" by screen readers. The
   legend buttons are now labelled with just the series name, without "Legenda: " (#61).
 - `ro_e_theme()` and `ro_e_standard()` get a `min_width` argument, e.g. `min_width = 766`. On a
@@ -27,6 +29,10 @@
 
 ### :bug: Fixed
 
+- A dot that has keyboard focus stays visible and only gets the focus outline. The white circle
+  with a ring is now only for points on a line (#90).
+- When keyboard focus leaves a line chart or a chart with dots, with Tab or Escape, the axis line
+  and the highlighted point disappear together with the tooltip (#91).
 - The tooltip stays on screen at 200% zoom and on a phone: inside the chart with `ro_e_theme()`,
   and inside the visible part of a chart that scrolls sideways with `ro_e_standard()` (#48).
 - `ro_e_theme()` keeps a value-axis label formatter set by the user, e.g. a percentage axis (#46).
