@@ -68,3 +68,10 @@ test_that("ro_e_data_targets clears the axis line and highlight on blur", {
     fixed = TRUE
   )
 })
+
+test_that("ro_e_data_targets uses the other arrow keys to switch series", {
+  js <- ro_e_data_targets_js()
+
+  expect_match(js, "function getGroupStep(key, item)", fixed = TRUE)
+  expect_match(js, "other.category === item.category", fixed = TRUE)
+})
