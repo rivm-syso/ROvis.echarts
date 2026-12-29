@@ -9,7 +9,7 @@
 ## Rijksoverheid Visualisatie - echarts
 
 ## Description
-A tool to uniformly visualise graphs in 'echarts4r' using standardized Rijksoverheid (Dutch National Government) styling. This package is part of the [ROvis umbrella package] (https://github.com/rivm-syso/ROvis).
+A tool to uniformly visualise graphs in 'echarts4r' using standardized Rijksoverheid (Dutch National Government) styling, with accessibility built in: the charts work with a keyboard and a screen reader. This package is part of the [ROvis umbrella package](https://github.com/rivm-syso/ROvis).
 
 ## Installation
 
@@ -34,14 +34,28 @@ A version number ending in `.9000` is a development version.
 ## Usage
 
 ```r
+library(echarts4r)
 library(ROvis.echarts)
 
-mtcars |>
-  e_charts(wt) |>
-  e_scatter(mpg) |>
-  ro_e_theme()
-
+data.frame(
+  agegroup = c("0-19", "20-39", "40-59", "60-79", "80+"),
+  n = c(12000, 48000, 61000, 43000, 18000)
+) |>
+  e_charts(agegroup) |>
+  e_bar(n, name = "Cases") |>
+  e_title("Cases by age group") |>
+  e_x_axis(name = "Age group") |>
+  e_y_axis(name = "Cases") |>
+  e_tooltip(trigger = "axis") |>
+  ro_e_standard()
 ```
+
+`ro_e_standard()` applies the styling and adds all accessibility features. For the styling only, use `ro_e_theme()`.
+
+Read more:
+
+- [Getting started with ROvis.echarts](https://rivm-syso.github.io/ROvis.echarts/dev/articles/getting-started.html)
+- [Accessible charts](https://rivm-syso.github.io/ROvis.echarts/dev/articles/accessible-charts.html): eight charts, with code and when to use them
 
 ## Support
 First point of contact for questions: ROvisteam (spin@rivm.nl)
