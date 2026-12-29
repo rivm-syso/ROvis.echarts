@@ -21,7 +21,7 @@ test_that("ro_e_standard adds theme and keyboard navigation", {
   js <- paste(unlist(result$jsHooks), collapse = "\n")
   expect_match(js, "ro-legend-container", fixed = TRUE)
   expect_match(js, "ro_e_legend_a11y_js()", fixed = TRUE)
-  expect_match(js, "ArrowLeft", fixed = TRUE)
+  expect_match(js, "ro-data-target", fixed = TRUE)
 })
 
 test_that("ro_e_standard passes axis and theme arguments on", {
@@ -29,8 +29,7 @@ test_that("ro_e_standard passes axis and theme arguments on", {
     bar() |> ro_e_standard(axis = "vertical", renderer = "canvas")
   )
   js <- paste(unlist(result$jsHooks), collapse = "\n")
-  expect_match(js, "ArrowUp", fixed = TRUE)
-  expect_no_match(js, "ArrowLeft", fixed = TRUE)
+  expect_match(js, "var axisArg = 'vertical';", fixed = TRUE)
   expect_equal(result$x$renderer, "canvas")
 })
 

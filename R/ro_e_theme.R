@@ -21,6 +21,9 @@
 #'
 #' @section RO style applied:
 #' * Series colors from [ro_color_palette()] (default: `"categorical"`).
+#'   Each series gets one color. For a color per category in a chart with one
+#'   series, add `colorBy = "data"` to the series, e.g.
+#'   `e_bar(n, colorBy = "data")`.
 #' * Title in `ro_color("lintblauw")`, subtitle in `ro_color("donkerblauw")`.
 #' * Axis labels and ticks in `ro_color("grijs_7")`.
 #' * Horizontal grid lines (value axis); no vertical grid lines.
@@ -49,6 +52,11 @@
 #' system.
 #' @param renderer The renderer to use. One of `"svg"` or `"canvas"`.
 #' Defaults to `"svg"` to comply with accessibility standards.
+#' @param min_width `NULL` (default) or a whole number: the minimum width of the
+#' chart in pixels. On a narrower screen, or at high zoom, the chart keeps this width
+#' and scrolls sideways, so the axis labels don't overlap. `766` matches the
+#' minimum width in ROvis.shiny. You don't need it in a ROvis.shiny panel, which
+#' already scrolls.
 #'
 #' @return The modified echarts4r object.
 #'
@@ -77,8 +85,10 @@ ro_e_theme <- function(
   palette = "categorical",
   fixed_aspect = TRUE,
   font = NULL,
-  renderer = "svg"
+  renderer = "svg",
+  min_width = NULL
 ) {
+  check_number_whole(min_width, min = 1, allow_null = TRUE)
   renderer <- arg_match(renderer, c("svg", "canvas"))
   e$x$renderer <- renderer
 
@@ -123,7 +133,7 @@ ro_e_theme <- function(
   tmp <- tempfile(fileext = ".json")
   jsonlite::write_json(theme, tmp, auto_unbox = TRUE)
   e <- e_theme_custom(e, tmp)
-  onRender(
+  e <- onRender(
     e,
     ro_e_build_onrender_js(
       palette_colors,
@@ -134,6 +144,7 @@ ro_e_theme <- function(
       show_legend = !isFALSE(e$x$opts$legend$show)
     )
   )
+  ro_e_min_width(e, min_width)
 }
 
 
@@ -330,13 +341,14 @@ ro_e_theme_list <- function(palette, font_family) {
         label = list(fontWeight = "bold", color = ro_color("hemelblauw"))
       ),
       inactiveStyle = list(
-        textStyle = list(color = "#c8c8c8")
+        textStyle = list(color = "#767676")
       ),
       textStyle = list(color = ro_color("grijs_7"), fontSize = 13)
     ),
 
     # --- Tooltip --------------------------------------------------------
     tooltip = list(
+      confine = TRUE,
       backgroundColor = "#ffffff",
       borderColor = "#000000",
       borderWidth = 1,
