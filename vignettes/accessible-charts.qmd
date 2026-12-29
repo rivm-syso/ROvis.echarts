@@ -39,7 +39,7 @@ This vignette shows eight charts that everyone can use, also people who don't us
 | [Trendline](#trendline) | show the trend in daily numbers |
 | [Line chart](#line-chart) | show how values change over ordered categories |
 
-You don't need to know anything about accessibility to make these charts: `ro_e_standard()` adds it for you. The next section explains the basics, so you know what it does and how to check it. New to ROvis.echarts? Start with [Getting started with ROvis.echarts](echarts-in-ro-style.html).
+You don't need to know anything about accessibility to make these charts: `ro_e_standard()` adds it for you. The next section explains the basics, so you know what it does and how to check it. New to ROvis.echarts? Start with [Getting started with ROvis.echarts](getting-started.html).
 
 ## Accessibility in short
 
@@ -52,7 +52,7 @@ An accessible chart is a chart that everyone can use. People read charts in diff
 * **Zoomed in.** People with low vision often make the page much larger.
 * **Without seeing all colors.** For people who are color blind, some colors look the same.
 
-It is also the law: Dutch government websites and apps have to be accessible. The rules come from an international standard, the [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/).
+It is also the law: Dutch government websites and apps have to be accessible. This is set out in the *Besluit digitale toegankelijkheid overheid*; DigiToegankelijk explains [what is required](https://www.digitoegankelijk.nl/wetgeving/wat-is-verplicht) (in Dutch). The rules come from an international standard, the [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/).
 
 ### Words you will come across
 

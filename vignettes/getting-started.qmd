@@ -32,7 +32,7 @@ Looking for a specific chart? [Accessible charts](accessible-charts.html) shows 
 ::: {.callout-note}
 ## Important
 
-In this vignette, the examples specifically follow the style guidelines of the National Institute for Public Health and the Environment (RIVM).
+In this vignette, the examples specifically follow the style guidelines of the National Institute for Public Health and the Environment (RIVM). For the general Rijksoverheid (RO) style guidelines, see [rijkshuisstijl.nl](https://www.rijkshuisstijl.nl). You need to log in, or choose "Bezoekers (alleen lezen)" to read it as a visitor.
 :::
 
 ## Setup

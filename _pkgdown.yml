@@ -4,9 +4,12 @@ template:
 # Released versions build the site root, development versions (.9000) build /dev/
 development:
   mode: auto
+# Pages that were renamed
+redirects:
+  - ["articles/echarts-in-ro-style.html", "articles/getting-started.html"]
 articles:
   - title: Articles
     navbar: ~
     contents:
-      - echarts-in-ro-style
+      - getting-started
       - accessible-charts
